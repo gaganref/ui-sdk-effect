@@ -1564,13 +1564,13 @@ function createParts<
       // one is its own part, as the other adapters key them.
       const keyed = (slot: string, props?: Record<string, unknown>) => {
         const by = options.keyBy?.[slot]
-        if (!by || !props || props.id != null) {
+        if (!by || props?.id != null) {
           return props
         }
         const id =
           typeof by === "function"
-            ? by(props, instance)
-            : props[by] == null
+            ? by(props ?? {}, instance)
+            : props?.[by] == null
               ? undefined
               : String(props[by])
         return id === undefined ? props : { ...props, id }

@@ -30,12 +30,14 @@ const DatePicker = /* @__PURE__ */ createParts(
     week: "tbody",
     day: "td",
   },
-  // Each month's grid is its own part, keyed by its offset, and each preset by
-  // its value, which may be a range.
+  // Each month's grid is its own part, keyed by its offset, each preset by
+  // its value, which may be a range, and each input by the end it holds.
   {
     keyBy: {
       grid: "offset",
       preset: (props) => JSON.stringify(props.value),
+      input: (props) => (props.end ? "end" : "start"),
+      "hidden-input": (props) => (props.end ? "end" : "start"),
     },
     ownKey: ["viewport"],
   }
