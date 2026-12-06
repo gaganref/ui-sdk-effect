@@ -323,6 +323,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
     "test:install": "node scripts/test-install.mjs",
+    "typecheck:e2e": "pnpm build && tsc --noEmit -p e2e/tsconfig.json",
     "test:browser": "pnpm build && playwright test -c e2e/tests/playwright.config.ts"
   },
   "peerDependencies": {

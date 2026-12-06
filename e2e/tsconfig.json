@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noUnusedLocals": false,
+    "types": ["vite/client"],
+    "paths": { "tests/*": ["./tests/*"] }
+  },
+  "include": [
+    "playground/src/fixtures/*/effect*.ts",
+    "playground/src/effect",
+    "playground/src/ssr/effect*.ts"
+  ],
+  // It uses h.keepAlive, which effect 4.2.0 doesn't have; its specs are fixme.
+  "exclude": ["playground/src/fixtures/cached-page/effect.ts"]
+}
