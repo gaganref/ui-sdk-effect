@@ -43,14 +43,12 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:browser --shard=${{ matrix.shard }}/10
-      - name: Upload the report of a failed shard
+      - name: Upload the traces of a failed shard
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-${{ matrix.shard }}
-          path: |
-            playwright-report
-            test-results
+          name: playwright-results-${{ matrix.shard }}
+          path: e2e/tests/test-results
           if-no-files-found: ignore
 
   publish:
