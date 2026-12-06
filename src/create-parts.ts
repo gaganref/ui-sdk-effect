@@ -23,6 +23,9 @@ import {
   partState,
   present as isPresent,
   type PrimitiveGeneric,
+  type SelectGeneric,
+  type SliderGeneric,
+  type TabsGeneric,
   ref,
   renderVersion,
   schemaOf,
@@ -1136,7 +1139,12 @@ type PartsOf<C> =
 type PartsComponent<
   P extends Primitive,
   Tags extends { [S in SlotName<P>]?: string },
-> = ([GenericOf<P>] extends [never] ? unknown : GenericCall<P, Tags>) &
+> = ([GenericOf<P>] extends [never]
+  ? unknown
+  : "multiple" extends keyof GenericOf<P>["options"]
+    ? GenericCall<P, Tags, { multiple?: false }> &
+        GenericCall<P, Tags, { multiple: true }>
+    : GenericCall<P, Tags, unknown>) &
   Component.Headless<
     OptionsOf<P>,
     PartsEvents<OptionsOf<P>> | SlotEvents<P>,
@@ -1146,8 +1154,11 @@ type PartsComponent<
     never
   >
 
-// A generic primitive's types for parameters `T` and `U`, as React reads them.
-type GenericOf<P> = P extends { generic?: infer G extends PrimitiveGeneric }
+// A generic primitive's types for parameters `T` and `U`, as React reads them,
+// for the components whose call carries a value type: Select, Slider and Tabs.
+type GenericOf<P> = P extends {
+  generic?: infer G extends SelectGeneric | SliderGeneric | TabsGeneric
+}
   ? G
   : never
 type Applied<G, T, U> = G & { T: T; U: U }
@@ -1157,13 +1168,37 @@ type DefaultOf<G extends PrimitiveGeneric, K extends "T" | "U"> = G extends {
   ? D & G[K]
   : G[K]
 
-// The component's call for a generic primitive: its options carry the value
-// type, inferred from `items`, `value` or `defaultValue`. `props` is required
-// here, since TypeScript infers nothing through an optional one that holds a
-// union, like Select's options; a call without props takes the plain call.
+// A generic's options of one `multiple` shape, with what `WithOptions` adds.
+// `defaultValue` takes no part in inference, so a literal default leaves the
+// value type wide, as it was before the call was generic.
+type GenericOptions<P extends Primitive, A, B, Shape> = WithoutInference<
+  unknown extends Shape
+    ? Applied<GenericOf<P>, A, B>["options"]
+    : Extract<Applied<GenericOf<P>, A, B>["options"], Shape>
+> &
+  Omit<
+    OptionsOf<P>,
+    keyof Applied<
+      GenericOf<P>,
+      DefaultOf<GenericOf<P>, "T">,
+      DefaultOf<GenericOf<P>, "U">
+    >["options"]
+  >
+type WithoutInference<O> = O extends unknown
+  ? Omit<O, "defaultValue"> & {
+      defaultValue?: NoInfer<O[keyof O & "defaultValue"]>
+    }
+  : never
+
+// The component's call for a generic primitive, one per shape of `multiple`:
+// its options carry the value type, inferred from `items` or `value`. Props
+// that fit no shape, like a `multiple` known only at run time, take the plain
+// call. `props` is required here, since TypeScript infers nothing through an
+// optional one that holds a union; a call without props takes the plain call.
 type GenericCall<
   P extends Primitive,
   Tags extends { [S in SlotName<P>]?: string },
+  Shape,
 > = <
   A extends GenericOf<P>["T"] = DefaultOf<GenericOf<P>, "T">,
   B extends GenericOf<P>["U"] = DefaultOf<GenericOf<P>, "U">,
@@ -1177,7 +1212,7 @@ type GenericCall<
     PartsEvents<OptionsOf<P>> | SlotEvents<P>,
     NoInfer<Msg>
   > & {
-    readonly props: Applied<GenericOf<P>, A, B>["options"]
+    readonly props: GenericOptions<P, A, B, Shape>
     readonly fallback?:
       | ((
           result: AsyncResult.Failure<never, unknown>

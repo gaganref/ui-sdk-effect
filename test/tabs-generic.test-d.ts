@@ -32,4 +32,15 @@ const wrong = Tabs(h, {
   view: (tabs) => tabs.root(h.div),
 })
 
-export { plain, typed, wrong }
+const fromDefault = Tabs(h, {
+  props: {
+    defaultValue: "first",
+    onValueChange: (value) => {
+      exactly<typeof value, string | null>(value, true)
+      return value === "second"
+    },
+  },
+  view: (tabs) => tabs.root(h.div),
+})
+
+export { fromDefault, plain, typed, wrong }

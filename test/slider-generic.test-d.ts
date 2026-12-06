@@ -5,6 +5,7 @@ import { Slider } from "../src/slider"
 
 declare const h: Html.H<never>
 declare const volume: number
+declare const span: number[]
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
@@ -21,8 +22,26 @@ const one = Slider(h, {
 })
 const range = Slider(h, {
   props: {
-    defaultValue: [20, 80],
+    value: span,
     onValueCommit: (value) => exactly<typeof value, number[]>(value, true),
+  },
+  view: (slider) => slider.root(h.div),
+})
+const inField = Slider(h, {
+  props: {
+    value: volume,
+    thumbInputId: "volume",
+    onValueChange: (value) => exactly<typeof value, number>(value, true),
+  },
+  view: (slider) => slider.root(h.div),
+})
+const fromDefault = Slider(h, {
+  props: {
+    defaultValue: 20,
+    onValueChange: (value) => {
+      exactly<typeof value, number | number[]>(value, true)
+      return value === 21
+    },
   },
   view: (slider) => slider.root(h.div),
 })
@@ -39,4 +58,4 @@ const wrong = Slider(h, {
   view: (slider) => slider.root(h.div),
 })
 
-export { either, one, range, wrong }
+export { either, fromDefault, inField, one, range, wrong }

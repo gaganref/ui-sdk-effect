@@ -6,6 +6,8 @@ import { Select } from "../src/select"
 declare const h: Html.H<never>
 type Fruit = { name: string }
 declare const apple: Fruit
+declare const several: boolean
+declare const names: Array<"a" | "b">
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
@@ -38,7 +40,7 @@ const fromLiterals = Select(h, {
 const multiple = Select(h, {
   props: {
     multiple: true,
-    defaultValue: [1, 2],
+    value: [1, 2],
     onValueChange: (value) => exactly<typeof value, number[]>(value, true),
   },
   view: (select) => select.root(h.div),
@@ -50,4 +52,31 @@ const plain = Select(h, {
   view: (select) => select.root(h.div),
 })
 
-export { fromItems, fromLiterals, fromValue, multiple, plain }
+const fromDefault = Select(h, {
+  props: {
+    defaultValue: "a",
+    onValueChange: (value) => {
+      exactly<typeof value, string | null>(value, true)
+      return value === "b"
+    },
+  },
+  view: (select) => select.root(h.div),
+})
+const multipleAtRunTime = Select(h, {
+  props: {
+    items: names,
+    multiple: several,
+    onValueChange: (value) => String(value),
+  },
+  view: (select) => select.root(h.div),
+})
+
+export {
+  fromDefault,
+  fromItems,
+  fromLiterals,
+  fromValue,
+  multiple,
+  multipleAtRunTime,
+  plain,
+}
