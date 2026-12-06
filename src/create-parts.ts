@@ -700,19 +700,15 @@ function listen(part: Part, el: HTMLElement) {
 // Effect UI runs an author's click handler from its container's capture
 // listener, before a part can refuse it, so a click on a disabled part stops
 // at the window first, as it never reaches onClick in the other frameworks.
-const bound = new WeakSet<Element>()
+const bound = new WeakMap<Element, number>()
 const ownControl = "a[href], button, input, select, textarea, [tabindex]"
-const guarded = new WeakSet<Window>()
+const guards = new WeakMap<Window, { count: number; listener: EventListener }>()
 function guardDisabled(el: HTMLElement) {
-  bound.add(el)
+  bound.set(el, (bound.get(el) ?? 0) + 1)
   const view = el.ownerDocument.defaultView
-  if (!view || guarded.has(view)) {
-    return
-  }
-  guarded.add(view)
-  view.addEventListener(
-    "click",
-    (event) => {
+  let guard = view && guards.get(view)
+  if (view && !guard) {
+    const listener = (event: Event) => {
       // Only the part clicked refuses it: a disabled group still lets the
       // author's own buttons and links inside it work.
       let node = event.target as Element | null
@@ -727,9 +723,25 @@ function guardDisabled(el: HTMLElement) {
         event.preventDefault()
         event.stopImmediatePropagation()
       }
-    },
-    true
-  )
+    }
+    guards.set(view, (guard = { count: 0, listener }))
+    view.addEventListener("click", listener, true)
+  }
+  if (guard) {
+    guard.count++
+  }
+  return () => {
+    const left = bound.get(el)! - 1
+    if (left === 0) {
+      bound.delete(el)
+    } else {
+      bound.set(el, left)
+    }
+    if (view && guard && --guard.count === 0) {
+      guards.delete(view)
+      view.removeEventListener("click", guard.listener, true)
+    }
+  }
 }
 
 // The server's content of an element the core fills once bound, taken out
@@ -779,7 +791,7 @@ const BindPart = Mount.makeStream(
           let current = args.part
           let unlisten = listen(args.part, el)
           const attrs = keepAttrs(el, args.part, args.shown)
-          guardDisabled(el)
+          const unguard = guardDisabled(el)
           caretAtEnd(el)
           // A kept child's nodes mount before they're back in the page, and a
           // browser shows a popover only once it's there, so binding waits.
@@ -814,6 +826,7 @@ const BindPart = Mount.makeStream(
             released = true
             cancelAnimationFrame(waiting)
             unlisten()
+            unguard()
             attrs.release()
             if (placed) {
               unbindFrom(current, el)

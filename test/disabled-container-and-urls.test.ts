@@ -1,7 +1,7 @@
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
-import { expect, it } from "vitest"
+import { expect, it, vi } from "vitest"
 import { Checkbox, CheckboxGroup } from "../src/checkbox"
 import { Pagination } from "../src/pagination"
 import { mounted, tick } from "./helpers"
@@ -47,6 +47,35 @@ const Group = Html.component({
             ),
       })
     ),
+})
+
+it("a disabled part lets go of its click guard when it leaves the page", async () => {
+  const add = vi.spyOn(window, "addEventListener")
+  const remove = vi.spyOn(window, "removeEventListener")
+  const captureClicks = (calls: ReadonlyArray<ReadonlyArray<unknown>>) =>
+    calls
+      .filter(([type, , options]) => type === "click" && options === true)
+      .map(([, listener]) => listener)
+  let box: HTMLElement | undefined
+  await mounted(Group, (app) =>
+    Effect.sync(() => {
+      box = app.querySelector<HTMLElement>(".box")!
+      expect(box.getAttribute("aria-disabled")).toBe("true")
+    })
+  )
+  const added = captureClicks(add.mock.calls)
+  const removed = captureClicks(remove.mock.calls)
+  vi.restoreAllMocks()
+  expect(added.length).toBe(1)
+  expect(removed).toEqual(added)
+
+  document.body.append(box!)
+  box!.removeAttribute("disabled")
+  box!.setAttribute("aria-disabled", "true")
+  const event = new MouseEvent("click", { bubbles: true, cancelable: true })
+  box!.dispatchEvent(event)
+  box!.remove()
+  expect(event.defaultPrevented).toBe(false)
 })
 
 it("a disabled group lets the author's own button inside it work", () =>
