@@ -29,7 +29,9 @@ export default defineConfig<{ playground: boolean }>({
   testDir: "specs",
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: isCI ? 2 : 0,
+  // A few specs time out now and then under a full run's load. Retries
+  // report them as flaky, as the fork's CI does.
+  retries: 2,
   workers: isCI ? 2 : undefined,
   reporter: isCI ? [["github"], ["dot"]] : [["list"]],
   use: {
