@@ -9,6 +9,7 @@ import {
   Select,
   type SelectValueState,
 } from "../src/select"
+import { Tooltip } from "../src/tooltip"
 import { mounted, tick } from "./helpers"
 
 // What Solid's class, style and render callbacks read, as attributes, with
@@ -116,7 +117,106 @@ it.each([false, true])(
   }
 )
 
-it("a select's trigger inside a field stays named by the field's label once mounted", () =>
+type Naming = {
+  name: string
+  fieldLabel: boolean
+  selectLabel: boolean
+  author?: Record<string, string>
+  named: "field" | "select" | "author" | null
+}
+
+const namings: Naming[] = [
+  { name: "both labels", fieldLabel: true, selectLabel: true, named: "field" },
+  {
+    name: "a field label",
+    fieldLabel: true,
+    selectLabel: false,
+    named: "field",
+  },
+  {
+    name: "a select label",
+    fieldLabel: false,
+    selectLabel: true,
+    named: "select",
+  },
+  { name: "no label", fieldLabel: false, selectLabel: false, named: null },
+  {
+    name: "no label and the author's aria-label",
+    fieldLabel: false,
+    selectLabel: false,
+    author: { "aria-label": "Fruit" },
+    named: null,
+  },
+  {
+    name: "a field label and the author's aria-labelledby",
+    fieldLabel: true,
+    selectLabel: true,
+    author: { "aria-labelledby": "mine" },
+    named: "author",
+  },
+]
+
+it.each(namings)(
+  "a select's trigger in a field with $name is named once mounted",
+  ({ fieldLabel, selectLabel, author = {}, named }) =>
+    mounted(
+      Html.component({
+        name: "App",
+        model: Schema.Null,
+        message: Schema.Never,
+      }).make({
+        init: () => null,
+        update: ($) => $.model,
+        view: (h) =>
+          h.div.children(
+            h.span.attr("id", "mine").children("Mine"),
+            Field(h, {
+              view: (field) =>
+                field.root(h.div).children(
+                  fieldLabel
+                    ? field.label(h.label).class("field").children("Fruit")
+                    : null,
+                  Select(h, {
+                    props: { items: ["apple", "banana"] },
+                    view: (select) =>
+                      select.root(h.div).children(
+                        selectLabel
+                          ? select
+                              .label(h.span)
+                              .class("select")
+                              .children("Pick")
+                          : null,
+                        select
+                          .trigger(field.control(h.button.attrs(author)))
+                          .children("Choose")
+                      ),
+                  })
+                ),
+            })
+          ),
+      }),
+      (app) =>
+        Effect.gen(function* () {
+          yield* tick
+          const trigger = app.querySelector("button")!
+          const ids = {
+            field: app.querySelector(".field")?.id,
+            select: app.querySelector(".select")?.id,
+            author: "mine",
+          }
+          expect(trigger.getAttribute("aria-labelledby")).toBe(
+            named ? ids[named] : null
+          )
+          if (author["aria-label"]) {
+            expect(trigger.getAttribute("aria-label")).toBe(
+              author["aria-label"]
+            )
+          }
+        })
+    )
+)
+
+it("a select's trigger named by its own label stays so inside a label tooltip's trigger", () =>
   mounted(
     Html.component({
       name: "App",
@@ -126,15 +226,16 @@ it("a select's trigger inside a field stays named by the field's label once moun
       init: () => null,
       update: ($) => $.model,
       view: (h) =>
-        Field(h, {
-          view: (field) =>
-            field.root(h.div).children(
-              field.label(h.label).children("Fruit"),
-              Select(h, {
-                props: { items: ["apple", "banana"] },
-                view: (select) =>
+        Select(h, {
+          props: { items: ["apple", "banana"] },
+          view: (select) =>
+            select.root(h.div).children(
+              select.label(h.span).class("select").children("Pick"),
+              Tooltip(h, {
+                props: { type: "label" },
+                view: (tip) =>
                   contents(h).children(
-                    select.trigger(field.control(h.button)).children("Pick")
+                    select.trigger(tip.trigger(h.button)).children("Choose")
                   ),
               })
             ),
@@ -145,6 +246,6 @@ it("a select's trigger inside a field stays named by the field's label once moun
         yield* tick
         expect(
           app.querySelector("button")!.getAttribute("aria-labelledby")
-        ).toBe(app.querySelector("label")!.id)
+        ).toBe(app.querySelector(".select")!.id)
       })
   ))

@@ -30,6 +30,7 @@ const Field = /* @__PURE__ */ createParts(
   // the control stays that part for styling.
   {
     yieldTo: { control: ["data-slot"] },
+    ownLabel: ["control"],
     madeValue: ["description", "error"],
     native: {
       control: (_props, options, tag) => ({
