@@ -1962,8 +1962,6 @@ function createParts<
 class Connection {
   version = 0
   controller: object | undefined = undefined
-  // An instance given directly, as a token input gives its tokens' parts.
-  instance: PrimitiveInstance | undefined = undefined
   mounted = false
 }
 
@@ -2122,7 +2120,6 @@ function createConnected<
         instance?: PrimitiveInstance
       }
       connection.controller = given.controller
-      connection.instance = given.instance
       const instance = !connection.mounted
         ? undefined
         : (given.instance ??
