@@ -356,3 +356,31 @@ it("a select's trigger named by its own label stays so inside a label tooltip's 
         ).toBe(app.querySelector(".select")!.id)
       })
   ))
+
+it("a named select's trigger as a field's control is the label's target once mounted", () =>
+  mounted(
+    still((h) =>
+      Field(h, {
+        view: (field) =>
+          field.root(h.div).children(
+            field.label(h.label).children("Fruit"),
+            Select(h, {
+              props: { items: ["apple", "banana"] },
+              view: (select) =>
+                contents(h).children(
+                  field.control(select.trigger(h.button, { named: true }))
+                ),
+            })
+          ),
+      })
+    ),
+    (app) =>
+      Effect.gen(function* () {
+        yield* tick
+        const label = app.querySelector("label")!
+        const button = app.querySelector("button")!
+        expect(button.id).toBeTruthy()
+        expect(label.htmlFor).toBe(button.id)
+        expect(button.getAttribute("aria-labelledby")).toBe(label.id)
+      })
+  ))

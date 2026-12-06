@@ -515,3 +515,26 @@ describe("server rendering a select's trigger in a field", () => {
     expect(dangling(html)).not.toContain(attribute(button, "aria-labelledby"))
   })
 })
+
+it("a named select's trigger as a field's control is the label's target on the server", async () => {
+  const html = await page((h) =>
+    Field(h, {
+      view: (field) =>
+        field.root(h.div).children(
+          field.label(h.label).children("Fruit"),
+          Select(h, {
+            props: { items: ["apple", "banana"] },
+            view: (select) =>
+              contents(h).children(
+                field.control(select.trigger(h.button, { named: true }))
+              ),
+          })
+        ),
+    })
+  )
+  const label = tags(html).find((tag) => tag.startsWith("<label"))
+  const button = tags(html).find((tag) => tag.startsWith("<button"))
+  expect(attribute(button, "id")).toBeTruthy()
+  expect(attribute(label, "for")).toBe(attribute(button, "id"))
+  expect(attribute(button, "aria-labelledby")).toBe(attribute(label, "id"))
+})

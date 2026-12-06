@@ -12,8 +12,9 @@ import {
  * `Select.with(...)` adds the parts of optional features, so a select
  * without them ships none of their code: `selectItemIcons` adds `itemIcon`
  * and `valueIcon`, and `selectSelectAll` adds `selectAll`.
- * Inside a Field, or when something else names the trigger, pass
- * `{ named: true }` to `select.trigger`, so it doesn't point at a select label.
+ * Inside a Field, write `field.control(select.trigger(h.button, { named: true }))`,
+ * so the Field's label names the trigger. When something else names it, pass
+ * `{ named: true }` too, so it doesn't point at a select label.
  * @experimental
  */
 const Select = /* @__PURE__ */ createParts(

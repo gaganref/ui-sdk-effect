@@ -53,11 +53,11 @@ Each component is also exported from the package root. Every component has a sub
 
 ## Select inside a Field
 
-Pass `{ named: true }` to the trigger, so the Field's label names it:
+Pass `{ named: true }` to the trigger and wrap it in `field.control`, so the Field's label names it and its `for` points at the trigger:
 
 ```ts
-select
-  .trigger(field.control(h.button), { named: true })
+field
+  .control(select.trigger(h.button, { named: true }))
   .children("Pick a fruit")
 ```
 
@@ -83,7 +83,9 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 - A server-rendered Select or Combobox shows the raw value, not the item's label, until it mounts.
 - A server-rendered Toolbar puts the tab stop on the wrong item.
 - Cached pages need `h.keepAlive`, which `effect` 4.2.0 does not have.
-- A Field label's `for` does not reach a Select's trigger, which keeps its own id.
+- A Field label's `for` does not reach a Select's trigger written as `select.trigger(field.control(...))`. Write `field.control(select.trigger(...))` instead.
+- A range Slider in a Field is not named by the Field's label on the server.
+- TokenInput does not detach an author's mount that a render drops.
 
 ## Testing
 
