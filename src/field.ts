@@ -1,4 +1,4 @@
-import { Component, Mount } from "@effect/ui"
+import { Component, Mount } from "effect/ui"
 import { field, fieldGroup, fieldSet } from "@ui-sdk/core/field"
 import {
   checkFieldOutside,

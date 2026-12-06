@@ -1,5 +1,5 @@
 import { definePrimitive, selects } from "@ui-sdk/core"
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, it } from "vitest"
 import { createParts } from "../src/create-parts"

@@ -1,6 +1,6 @@
 // Compiled by `pnpm typecheck`, never run. Slider isn't generic here, as
 // Solid's is, so its callbacks' value is either shape, with nothing beside it.
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Slider } from "../src/slider"
 
 declare const h: Html.H<never>

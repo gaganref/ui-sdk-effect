@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // A findable virtual list rendered by Effect UI, binding its text with mounts.
-import { Component, Mount } from "@effect/ui"
-import { BrowserHost, Html } from "@effect/ui/html"
+import { Component, Mount } from "effect/ui"
+import { BrowserHost, Html } from "effect/ui/html"
 import { createVirtualizer } from "@ui-sdk/core"
 import { Effect, Queue, Schema, Stream } from "effect"
 import { afterEach, beforeAll, expect, it, vi } from "vitest"

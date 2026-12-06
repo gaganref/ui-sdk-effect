@@ -1,5 +1,5 @@
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { selectAllKey } from "@ui-sdk/core/renderer"
 import { Effect, Schema } from "effect"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"

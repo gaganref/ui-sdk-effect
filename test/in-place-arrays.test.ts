@@ -1,8 +1,8 @@
 // A component follows its controlled list, in what it shows and submits, as
 // the list is pushed into, spliced, copied or reordered. Effect UI models are
 // immutable, so Solid's in-place store writes become new arrays.
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { describe, expect, it } from "vitest"
 import { Accordion } from "../src/accordion"

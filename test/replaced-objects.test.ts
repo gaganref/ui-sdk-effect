@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // A component follows an object option the app replaces with a changed copy:
 // Solid's in-place store writes, which Effect UI's immutable models make copies.
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, it } from "vitest"
 import { ImageCropper } from "../src/image-cropper"

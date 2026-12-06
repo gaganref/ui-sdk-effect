@@ -1,5 +1,5 @@
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { describe, expect, test } from "vitest"
 import { Autocomplete } from "../src/autocomplete"

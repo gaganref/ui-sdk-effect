@@ -6,8 +6,8 @@ vi.hoisted(() => {
   delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver
   delete (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver
 })
-import { Subscription } from "@effect/ui"
-import { BrowserHost, Html } from "@effect/ui/html"
+import { Subscription } from "effect/ui"
+import { BrowserHost, Html } from "effect/ui/html"
 import { schemaOf } from "@ui-sdk/core/renderer"
 import { Effect, Exit, Queue, Schema, Scope, Stream } from "effect"
 import { readdirSync, readFileSync } from "node:fs"

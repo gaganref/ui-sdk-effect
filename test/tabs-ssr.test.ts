@@ -1,4 +1,4 @@
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Schema } from "effect"
 import { expect, it } from "vitest"
 import { Tabs } from "../src/tabs"

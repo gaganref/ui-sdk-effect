@@ -1,4 +1,4 @@
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, test } from "vitest"
 import { Button, type ButtonActionDetails } from "../src/button"

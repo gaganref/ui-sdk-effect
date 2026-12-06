@@ -1,5 +1,5 @@
-import { Subscription } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Subscription } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { Effect, Schema, Stream } from "effect"
 import { expect, test, vi } from "vitest"
 import { createAsyncOptions } from "../src/async-options"

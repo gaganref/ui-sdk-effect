@@ -1,5 +1,5 @@
 // An id passed to a part is its element's, and every reference to the part points at it.
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, test } from "vitest"
 import { Dialog } from "../src/dialog"

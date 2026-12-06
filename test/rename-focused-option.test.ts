@@ -1,6 +1,6 @@
 // The focused option keeps the listbox's one tab stop when its value changes,
 // as the listbox pattern returns focus to the option focused last.
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, it } from "vitest"
 import { Listbox } from "../src/listbox"

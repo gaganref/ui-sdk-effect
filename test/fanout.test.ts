@@ -1,4 +1,4 @@
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { press } from "@ui-sdk/core/renderer"
 import { Effect, Schema } from "effect"
 import { expect, test } from "vitest"

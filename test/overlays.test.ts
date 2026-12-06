@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { BrowserHost, Html } from "@effect/ui/html"
+import { BrowserHost, Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, it } from "vitest"
 import { createConfirm } from "../src/alert-dialog"

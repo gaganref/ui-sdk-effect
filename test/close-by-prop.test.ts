@@ -1,6 +1,6 @@
 // A popup its parent closes through `open` leaves the page and reports the
 // close complete, like one closed from inside.
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, test } from "vitest"
 import { Autocomplete } from "../src/autocomplete"

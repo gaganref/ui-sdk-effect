@@ -1,4 +1,4 @@
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { beforeAll, expect, test } from "vitest"
 import { ColorPicker } from "../src/color-picker"

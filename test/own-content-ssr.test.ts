@@ -1,7 +1,7 @@
 // A root given `items` renders the list the view composes from them: on the
 // server an open one renders one list, the one hydration expects.
-import type { Component, View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import type { Component, View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { Schema } from "effect"
 import { afterEach, expect, it, vi } from "vitest"
 import { Autocomplete } from "../src/autocomplete"

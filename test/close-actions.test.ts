@@ -1,6 +1,6 @@
 // A dialog's Close action and a toast's buttons hear how they were pressed,
 // like Button's action, for the changes they make after an `await`.
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, test } from "vitest"
 import { Dialog, type DialogCloseActionDetails } from "../src/dialog"

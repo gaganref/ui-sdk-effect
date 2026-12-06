@@ -1,8 +1,8 @@
 // A connected trigger given a controller connects to that controller's
 // component, even inside another component of the same kind, once that one
 // mounts.
-import { UiSchema, type Component, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema, type Component, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { describe, expect, it, vi } from "vitest"
 import { ConnectedDialog, createDialogController, Dialog } from "../src/dialog"

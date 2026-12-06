@@ -1,6 +1,6 @@
 // Compiled by `pnpm typecheck`, never run. Each `@ts-expect-error` fails the
 // build if its line stops being an error.
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { AlertDialog } from "../src/alert-dialog"
 import { Dialog } from "../src/dialog"
 import { Drawer } from "../src/drawer"

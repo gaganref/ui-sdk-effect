@@ -1,4 +1,4 @@
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Schema } from "effect"
 import { expect, test } from "vitest"
 import { DateInput, type DateInputOptions } from "../src/date-input"

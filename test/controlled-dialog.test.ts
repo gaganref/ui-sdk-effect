@@ -1,8 +1,8 @@
 // A dialog or drawer its parent opens through `open` writes no state of its
 // own while Effect UI hands the option over, and without a title a dialog is
 // named after its trigger.
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, test } from "vitest"
 import { AlertDialog } from "../src/alert-dialog"

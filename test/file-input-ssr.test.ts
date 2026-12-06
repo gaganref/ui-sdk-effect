@@ -1,5 +1,5 @@
-import type { View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import type { View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { fileKey } from "@ui-sdk/core/renderer"
 import { Schema } from "effect"
 import { describe, expect, test } from "vitest"

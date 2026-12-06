@@ -1,5 +1,5 @@
-import { Mount, Subscription, UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Mount, Subscription, UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import type { ConfirmEntry, ConfirmOptions } from "@ui-sdk/core/alert-dialog"
 import {
   overlays as sharedOverlays,

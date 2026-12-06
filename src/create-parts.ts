@@ -31,8 +31,8 @@ import {
   unwatched,
   yieldToAuthor,
 } from "@ui-sdk/core/renderer"
-import { Component, Mount, Subscription, UiSchema, View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Component, Mount, Subscription, UiSchema, View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { Effect, Schema, SchemaTransformation, Stream } from "effect"
 
 // What an instance of the component holds beside its Model's version: the

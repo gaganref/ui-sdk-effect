@@ -1,6 +1,6 @@
 // Compiled by `pnpm typecheck`, never run. Each `@ts-expect-error` fails the
 // build if its line stops being an error.
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Button, type ButtonOptions } from "../src/button"
 
 declare const h: Html.H<never>

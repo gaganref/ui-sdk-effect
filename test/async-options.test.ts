@@ -1,5 +1,5 @@
-import { Subscription, UiSchema } from "@effect/ui"
-import { BrowserHost, Html } from "@effect/ui/html"
+import { Subscription, UiSchema } from "effect/ui"
+import { BrowserHost, Html } from "effect/ui/html"
 import { Effect, Queue, Schema, Stream } from "effect"
 import { expect, test } from "vitest"
 import { createAsyncOptions } from "../src/async-options"

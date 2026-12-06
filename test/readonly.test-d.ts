@@ -1,6 +1,6 @@
 // Compiled by `pnpm typecheck`, never run. Each `@ts-expect-error` fails the
 // build if its line stops being an error.
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Autocomplete } from "../src/autocomplete"
 import { Combobox } from "../src/combobox"
 import { DatePicker } from "../src/date-picker"

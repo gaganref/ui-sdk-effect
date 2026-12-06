@@ -1,4 +1,4 @@
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { afterEach, expect, test, vi } from "vitest"
 import { Calendar } from "../src/calendar"

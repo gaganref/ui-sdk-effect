@@ -1,5 +1,5 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { fileKey } from "@ui-sdk/core/renderer"
 import { Effect, Schema } from "effect"
 import { expect, test, vi } from "vitest"

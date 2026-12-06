@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { afterAll, beforeAll, expect, it } from "vitest"
 import { Dialog } from "../src/dialog"

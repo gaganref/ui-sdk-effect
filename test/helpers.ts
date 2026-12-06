@@ -1,5 +1,5 @@
-import type { Component } from "@effect/ui"
-import { BrowserHost, HtmlServer } from "@effect/ui/html"
+import type { Component } from "effect/ui"
+import { BrowserHost, HtmlServer } from "effect/ui/html"
 import { Effect } from "effect"
 
 // Lets Effect UI's scheduler and core's queued work settle.

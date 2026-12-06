@@ -1,5 +1,5 @@
-import { Mount, type View } from "@effect/ui"
-import { BrowserHost, Html } from "@effect/ui/html"
+import { Mount, type View } from "effect/ui"
+import { BrowserHost, Html } from "effect/ui/html"
 import { renderStaticHtml } from "@ui-sdk/core/renderer"
 import {
   type Token,

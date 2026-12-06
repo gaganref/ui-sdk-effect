@@ -1,6 +1,6 @@
 import type { Part, Primitive, PrimitiveInstance } from "@ui-sdk/core"
 import { applyAttrs, attrs as partAttrs } from "@ui-sdk/core/renderer"
-import { BrowserHost, Html } from "@effect/ui/html"
+import { BrowserHost, Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"

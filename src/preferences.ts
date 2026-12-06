@@ -1,4 +1,4 @@
-import { Component, Mount, Subscription } from "@effect/ui"
+import { Component, Mount, Subscription } from "effect/ui"
 import type { PreferenceLike } from "@ui-sdk/core"
 import { Effect, Queue, Schema, Stream } from "effect"
 
