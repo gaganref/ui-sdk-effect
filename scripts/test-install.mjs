@@ -129,9 +129,16 @@ try {
   if (resolved.startsWith(root + path.sep) || !resolved.startsWith(app)) {
     throw new Error(`${manifest.name} resolved to ${resolved}, not the scratch app.`)
   }
-  const declarations = readdirSync(path.join(resolved, "dist")).filter(
-    (file) => file.endsWith(".d.ts")
+  const files = readdirSync(path.join(resolved, "dist"))
+  // A module only another one re-exports is never imported here by name, so
+  // its declaration's absence shows nowhere but in this list.
+  const untyped = files.filter(
+    (file) => file.endsWith(".js") && !files.includes(file.replace(/\.js$/, ".d.ts"))
   )
+  if (untyped.length) {
+    throw new Error(`No declaration ships for ${untyped.join(", ")}.`)
+  }
+  const declarations = files.filter((file) => file.endsWith(".d.ts"))
   for (const name of ["nodenext", "bundler"]) {
     console.log(`Typechecking ${subpaths.length} exports under ${name} resolution`)
     run("pnpm", ["exec", "tsc", "-p", `tsconfig.${name}.json`], app)
