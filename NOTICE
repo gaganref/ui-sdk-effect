@@ -53,8 +53,8 @@ projects. vite.config.ts and ssr-plugin.ts keep only what Effect needs.
 main.ts loads core's modules from the @ui-sdk/core build in node_modules
 instead of core's source, and drops the Solid setup. index.ts lists Effect
 fixtures. fixture-files.ts and fixtures/toast/shared.ts point at the new
-paths. Five spec files mark the Effect runs that fail at that commit as
-expected to fail, each with its reason.
+paths. Five spec files mark the Effect runs that fail at that commit,
+each with its reason. playwright.config.ts retries every run twice.
 
 Changes made in this repository are recorded in its git history, starting
 from an unedited import of the fork's folder.

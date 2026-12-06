@@ -314,7 +314,12 @@ test.describe(
   () => {
     test("a menu and a dialog inside it render into the popover's container", async ({
       page,
+      framework,
     }) => {
+      test.fail(
+        framework.startsWith("effect"),
+        "The Effect adapter ignores `container`: it never calls core's portalTarget, so the popover renders in place. Fails at the pin in the fork's CI too."
+      )
       await page.getByRole("button", { name: f.share.trigger }).click()
       await page.getByRole("button", { name: f.share.menu }).click()
       await expect(
