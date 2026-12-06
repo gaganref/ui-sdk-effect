@@ -18,6 +18,7 @@ import {
   directNames,
   handlers as partHandlers,
   keep,
+  madeLabel,
   noteEarlyText,
   partState,
   present as isPresent,
@@ -920,7 +921,15 @@ function mergeAttrs(
   attrs: Attrs,
   yielded?: ReadonlyArray<string>
 ) {
-  const own = yieldToAuthor(attrs, (name) => author[name] != null)
+  // A part that sits on another part's element, like a field's control on a
+  // select's trigger, names it over that part's own label, as React's field
+  // drops a made label, but not over the author's.
+  const own = yieldToAuthor(
+    attrs,
+    (name) =>
+      author[name] != null &&
+      !(yielded && name === "aria-labelledby" && madeLabel(author[name]))
+  )
   const result: Record<string, string | undefined> = {}
   for (const name in own) {
     const value = own[name]

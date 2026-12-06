@@ -1,6 +1,7 @@
 import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, it } from "vitest"
+import { Field } from "../src/field"
 import { contents } from "../src/primitive"
 import {
   ConnectedSelect,
@@ -114,3 +115,36 @@ it.each([false, true])(
     )
   }
 )
+
+it("a select's trigger inside a field stays named by the field's label once mounted", () =>
+  mounted(
+    Html.component({
+      name: "App",
+      model: Schema.Null,
+      message: Schema.Never,
+    }).make({
+      init: () => null,
+      update: ($) => $.model,
+      view: (h) =>
+        Field(h, {
+          view: (field) =>
+            field.root(h.div).children(
+              field.label(h.label).children("Fruit"),
+              Select(h, {
+                props: { items: ["apple", "banana"] },
+                view: (select) =>
+                  contents(h).children(
+                    select.trigger(field.control(h.button)).children("Pick")
+                  ),
+              })
+            ),
+        }),
+    }),
+    (app) =>
+      Effect.gen(function* () {
+        yield* tick
+        expect(
+          app.querySelector("button")!.getAttribute("aria-labelledby")
+        ).toBe(app.querySelector("label")!.id)
+      })
+  ))
