@@ -410,3 +410,91 @@ it("removing a row whose trigger names a menu's controller leaves the menu worki
     })
   )
 })
+
+const Flip = UiSchema.TaggedEnum({ Flip: {} })
+
+const flipping = (view: (h: H, flipped: boolean) => Node) =>
+  Html.component({
+    name: "Flipping",
+    model: Schema.Boolean,
+    message: Flip,
+  }).make({
+    init: () => false,
+    update: () => true,
+    view: (h, flipped) =>
+      h.div.children(
+        h.button
+          .class("flip")
+          .on("click", () => Flip.Flip())
+          .children("Flip"),
+        view(h as H, flipped)
+      ),
+  })
+
+const popoverWithContent = (h: H, key: string, controller: object) =>
+  Popover(h, {
+    key,
+    props: { controller },
+    view: (popover) =>
+      contents(h).children(
+        popover.present("content")
+          ? popover.content(h.div).attr("id", `${key}-content`)
+          : null
+      ),
+  })
+
+describe("a controller changed after mount", () => {
+  it("moves a popover to the new controller", () => {
+    const a = createPopoverController()
+    const b = createPopoverController()
+    return mounted(
+      flipping((h, flipped) =>
+        contents(h).children(
+          popoverWithContent(h, "root", flipped ? b : a),
+          triggerOf(ConnectedPopover)(h, b)
+        )
+      ),
+      (view) =>
+        Effect.gen(function* () {
+          view.querySelector<HTMLElement>(".flip")!.click()
+          yield* tick
+          view.querySelector<HTMLElement>("#trigger")!.click()
+          yield* tick
+          expect(b.isOpen()).toBe(true)
+          expect(a.isOpen()).not.toBe(true)
+        })
+    )
+  })
+
+  it("moves a connected popover trigger to the new controller", () => {
+    const a = createPopoverController()
+    const b = createPopoverController()
+    return mounted(
+      flipping((h, flipped) =>
+        contents(h).children(
+          popoverWithContent(h, "a", a),
+          popoverWithContent(h, "b", b),
+          ConnectedPopover(h, {
+            key: "trigger",
+            props: { controller: flipped ? b : a },
+            view: (remote) =>
+              remote
+                .trigger(h.button)
+                .attr("id", "trigger")
+                .children(remote.stateOf("trigger")?.open ? "Close" : "Open"),
+          })
+        )
+      ),
+      (view) =>
+        Effect.gen(function* () {
+          view.querySelector<HTMLElement>(".flip")!.click()
+          yield* tick
+          b.open()
+          yield* tick
+          const trigger = view.querySelector<HTMLElement>("#trigger")!
+          expect(trigger.getAttribute("aria-controls")).toBe("b-content")
+          expect(trigger.textContent).toBe("Close")
+        })
+    )
+  })
+})

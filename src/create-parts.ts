@@ -392,6 +392,21 @@ function register(controller: unknown, instance: PrimitiveInstance) {
   }
 }
 
+// A number per object, so a Subscription can key on a controller or instance
+// and start again when it changes.
+const objectKeys = new WeakMap<object, number>()
+let lastKey = 0
+function keyOf(value: unknown) {
+  if (typeof value !== "object" || value === null) {
+    return null
+  }
+  let key = objectKeys.get(value)
+  if (key === undefined) {
+    objectKeys.set(value, (key = ++lastKey))
+  }
+  return key
+}
+
 // Never on the wire: the server's page state and history entries hold `null`,
 // and a client render that adopts them makes its own instance, with the same ids.
 const CoreSlot = Schema.Null.pipe(
@@ -1485,7 +1500,7 @@ function createParts<
             ...(value !== undefined && { value }),
           } as never) as never,
       }),
-    subscriptions: ({ model }) => [
+    subscriptions: ({ model, props }) => [
       Subscription.direct<Core, CoreMessage>(
         "ui-sdk",
         undefined,
@@ -1500,7 +1515,6 @@ function createParts<
           // What reaches outside the instance, like its controller, starts
           // once it runs in a page, since a server never stops it.
           keep(instance)
-          const unregister = register(core.props?.controller, instance)
           for (const [part, found] of core.watched) {
             follow(core, part, found)
           }
@@ -1516,12 +1530,21 @@ function createParts<
               core.whole()
               core.whole = true
             }
-            unregister()
             core.emit = undefined
             // Leaving the page settles a pending controller `open()` and detaches the controller.
             instance.destroy()
           }
         }
+      ),
+      // Registered with its controller apart, so a new controller moves it.
+      Subscription.direct<Core, CoreMessage>(
+        "ui-sdk-controller",
+        keyOf(props.controller),
+        model.core,
+        () =>
+          model.core.instance
+            ? register(props.controller, model.core.instance)
+            : () => {}
       ),
     ],
     parts: (p, model) => {
@@ -1805,6 +1828,7 @@ function createParts<
 // What a connected component holds: the controller it reads, and whether it
 // runs in a page, since a controller finds its instance only there.
 class Connection {
+  version = 0
   controller: object | undefined = undefined
   // An instance given directly, as a token input gives its tokens' parts.
   instance: PrimitiveInstance | undefined = undefined
@@ -1914,35 +1938,35 @@ function createConnected<
       message.version === $.model.version
         ? $.model
         : $.evolve({ version: message.version }),
-    subscriptions: ({ model }) => [
+    subscriptions: ({ model, props }) => [
       Subscription.direct<Connection, ConnectionMessage>(
         "ui-sdk-connected",
-        undefined,
+        [keyOf(props.controller), keyOf(props.instance)],
         model.connection,
         (_context, { emit }) => {
           const connection = model.connection
-          const given = connection.instance
+          const given = props.instance as PrimitiveInstance | undefined
           if (given) {
-            let version = 0
             connection.mounted = true
             const unsubscribe = given.subscribe(() =>
-              emit(ConnectionMessage.Rendered({ version: ++version }))
+              emit(
+                ConnectionMessage.Rendered({ version: ++connection.version })
+              )
             )
-            emit(ConnectionMessage.Rendered({ version: ++version }))
+            emit(ConnectionMessage.Rendered({ version: ++connection.version }))
             return () => {
               connection.mounted = false
               unsubscribe()
             }
           }
-          const controller = connection.controller
+          const controller = props.controller as object | undefined
           if (!controller) {
             return () => {}
           }
           const entry = entryOf(controller)
-          let version = 0
           let unsubscribe: (() => void) | undefined
           const rendered = () =>
-            emit(ConnectionMessage.Rendered({ version: ++version }))
+            emit(ConnectionMessage.Rendered({ version: ++connection.version }))
           const watch = () => {
             unsubscribe?.()
             unsubscribe = entry.instance?.subscribe(rendered)
