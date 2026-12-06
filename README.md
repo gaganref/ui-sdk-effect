@@ -51,6 +51,16 @@ Effect.runFork(
 
 Each component is also exported from the package root. Every component has a subpath, like `@gaganref/ui-sdk-effect/menu`.
 
+## Select inside a Field
+
+Pass `{ named: true }` to the trigger, so the Field's label names it:
+
+```ts
+select
+  .trigger(field.control(h.button), { named: true })
+  .children("Pick a fruit")
+```
+
 ## Source
 
 This is the Effect UI adapter written in a fork of UI SDK, taken as our own code:

@@ -7,6 +7,8 @@ import { Input, InputGroup } from "../src/input"
 import { NumberInput } from "../src/number-input"
 import { OTPInput } from "../src/otp-input"
 import { PasswordInput } from "../src/password-input"
+import { contents } from "../src/primitive"
+import { Select } from "../src/select"
 import { Separator } from "../src/separator"
 import { Slider } from "../src/slider"
 import { Textarea } from "../src/textarea"
@@ -442,5 +444,74 @@ describe("server rendering buttons and separators", () => {
         })
       )
     ).toContain('role="none"')
+  })
+})
+
+type Compose = (
+  select: { trigger: Function },
+  field: FieldParts,
+  button: unknown
+) => unknown
+
+// A select's trigger as a field's control, composed either way round.
+const named: Array<[string, Compose]> = [
+  [
+    "select.trigger(field.control(el))",
+    (select, field, button) =>
+      select.trigger(field.control(button as never), { named: true }),
+  ],
+  [
+    "field.control(select.trigger(el))",
+    (select, field, button) =>
+      field.control(select.trigger(button, { named: true })),
+  ],
+]
+
+describe("server rendering a select's trigger in a field", () => {
+  it.each(named)(
+    "named, as %s, is named by the field's label",
+    async (_, compose) => {
+      const html = await page((h) =>
+        Field(h, {
+          view: (field) =>
+            field.root(h.div).children(
+              field.label(h.label).children("Fruit"),
+              Select(h, {
+                props: { items: ["apple", "banana"] },
+                view: (select) =>
+                  contents(h).children(
+                    compose(select, field, h.button) as never
+                  ),
+              })
+            ),
+        })
+      )
+      const label = tags(html).find((tag) => tag.startsWith("<label"))
+      const button = tags(html).find((tag) => tag.startsWith("<button"))
+      expect(attribute(button, "aria-labelledby")).toBe(attribute(label, "id"))
+    }
+  )
+
+  it("not named, keeps its own label in a field with no label", async () => {
+    const html = await page((h) =>
+      Field(h, {
+        view: (field) =>
+          field.root(h.div).children(
+            Select(h, {
+              view: (select) =>
+                select
+                  .root(h.div)
+                  .children(
+                    select.label(h.span).children("Fruit"),
+                    select.trigger(field.control(h.button)).children("Pick")
+                  ),
+            })
+          ),
+      })
+    )
+    const label = tags(html).find((tag) => tag.startsWith("<span"))
+    const button = tags(html).find((tag) => tag.startsWith("<button"))
+    expect(attribute(button, "aria-labelledby")).toBe(attribute(label, "id"))
+    expect(dangling(html)).not.toContain(attribute(button, "aria-labelledby"))
   })
 })

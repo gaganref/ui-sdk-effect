@@ -1,6 +1,8 @@
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Effect, Schema } from "effect"
 import { expect, it } from "vitest"
+import { Field } from "../src/field"
 import { contents } from "../src/primitive"
 import {
   ConnectedSelect,
@@ -8,6 +10,7 @@ import {
   Select,
   type SelectValueState,
 } from "../src/select"
+import { Tooltip } from "../src/tooltip"
 import { mounted, tick } from "./helpers"
 
 // What Solid's class, style and render callbacks read, as attributes, with
@@ -114,3 +117,242 @@ it.each([false, true])(
     )
   }
 )
+
+const still = (view: (h: Html.H<never>) => unknown) =>
+  Html.component({
+    name: "App",
+    model: Schema.Null,
+    message: Schema.Never,
+  }).make({
+    init: () => null,
+    update: ($) => $.model,
+    view: view as never,
+  })
+
+const Next = UiSchema.TaggedEnum({ Next: {} })
+
+// An app whose view takes a step that `.next` moves on.
+const stepping = (view: (h: Html.H<any>, step: number) => unknown) =>
+  Html.component({
+    name: "Stepping",
+    model: Schema.Number,
+    message: Next,
+  }).make({
+    init: () => 0,
+    update: ($) => $.model + 1,
+    view: (h, step) =>
+      h.div.children(
+        h.button
+          .class("next")
+          .on("click", () => Next.Next())
+          .children("Next"),
+        view(h, step) as never
+      ),
+  })
+
+it.each([false, true])(
+  "a named select's trigger in a field is named by the field's label once mounted, field outside: %s",
+  (fieldOutside) =>
+    mounted(
+      still((h) =>
+        Field(h, {
+          view: (field) =>
+            field.root(h.div).children(
+              field.label(h.label).children("Fruit"),
+              Select(h, {
+                props: { items: ["apple", "banana"] },
+                view: (select) =>
+                  contents(h).children(
+                    fieldOutside
+                      ? field.control(
+                          select.trigger(h.button, { named: true })
+                        )
+                      : select.trigger(field.control(h.button), {
+                          named: true,
+                        })
+                  ),
+              })
+            ),
+        })
+      ),
+      (app) =>
+        Effect.gen(function* () {
+          yield* tick
+          expect(
+            app.querySelector("button")!.getAttribute("aria-labelledby")
+          ).toBe(app.querySelector("label")!.id)
+        })
+    )
+)
+
+it("a select's trigger keeps its own label in a field with no label once mounted", () =>
+  mounted(
+    still((h) =>
+      Field(h, {
+        view: (field) =>
+          field.root(h.div).children(
+            Select(h, {
+              view: (select) =>
+                select
+                  .root(h.div)
+                  .children(
+                    select.label(h.span).children("Fruit"),
+                    select.trigger(field.control(h.button)).children("Pick")
+                  ),
+            })
+          ),
+      })
+    ),
+    (app) =>
+      Effect.gen(function* () {
+        yield* tick
+        expect(
+          app.querySelector("button")!.getAttribute("aria-labelledby")
+        ).toBe(app.querySelector("span")!.id)
+      })
+  ))
+
+it("a select's trigger lets go of a field label removed after mount", () =>
+  mounted(
+    stepping((h, step) =>
+      Field(h, {
+        view: (field) =>
+          field.root(h.div).children(
+            step === 0
+              ? field.label(h.label).class("field-label").children("Field")
+              : null,
+            Select(h, {
+              view: (select) =>
+                select
+                  .root(h.div)
+                  .children(
+                    select.label(h.span).children("Select"),
+                    field
+                      .control(select.trigger(h.button))
+                      .class("trigger")
+                      .children("Pick")
+                  ),
+            })
+          ),
+      })
+    ),
+    (app) =>
+      Effect.gen(function* () {
+        const trigger = app.querySelector(".trigger")!
+        const removed = app.querySelector(".field-label")!.id
+        app.querySelector<HTMLElement>(".next")!.click()
+        yield* tick
+        expect(app.querySelector(".trigger")).toBe(trigger)
+        expect(app.querySelector(".field-label")).toBeNull()
+        expect(
+          trigger.getAttribute("aria-labelledby")?.split(" ") ?? []
+        ).not.toContain(removed)
+      })
+  ))
+
+it("a select's trigger in a field keeps the author's aria-label", () =>
+  mounted(
+    still((h) =>
+      Field(h, {
+        view: (field) =>
+          field.root(h.div).children(
+            field.label(h.label).children("Field"),
+            Select(h, {
+              view: (select) =>
+                select
+                  .root(h.div)
+                  .children(
+                    select
+                      .trigger(
+                        field.control(
+                          h.button.attr("aria-label", "Author's name")
+                        )
+                      )
+                      .children("Pick")
+                  ),
+            })
+          ),
+      })
+    ),
+    (app) =>
+      Effect.gen(function* () {
+        yield* tick
+        const trigger = app.querySelector("button")!
+        const named = (trigger.getAttribute("aria-labelledby") ?? "")
+          .split(" ")
+          .map((id) => document.getElementById(id)?.textContent ?? "")
+          .join(" ")
+          .trim()
+        expect(named || trigger.getAttribute("aria-label")).toBe(
+          "Author's name"
+        )
+      })
+  ))
+
+it("a select's trigger keeps an author reference to two fields' labels", () =>
+  mounted(
+    still((h) =>
+      Field(h, {
+        view: (group) =>
+          group.root(h.div).children(
+            group.label(h.label).class("group").children("Shipping address"),
+            group.control(h.input),
+            Field(h, {
+              view: (region) =>
+                region.root(h.div).children(
+                  region.label(h.label).class("local").children("State"),
+                  Select(h, {
+                    view: (select) =>
+                      select
+                        .trigger(
+                          region.control(
+                            h.button.attr(
+                              "aria-labelledby",
+                              `${group.api.id}-label ${region.api.id}-label`
+                            )
+                          )
+                        )
+                        .children("Choose a state"),
+                  })
+                ),
+            })
+          ),
+      })
+    ),
+    (app) =>
+      Effect.gen(function* () {
+        yield* tick
+        const group = app.querySelector(".group")!.id
+        const local = app.querySelector(".local")!.id
+        expect(
+          app.querySelector("button")!.getAttribute("aria-labelledby")
+        ).toBe(`${group} ${local}`)
+      })
+  ))
+
+it("a select's trigger named by its own label stays so inside a label tooltip's trigger", () =>
+  mounted(
+    still((h) =>
+      Select(h, {
+        props: { items: ["apple", "banana"] },
+        view: (select) =>
+          select.root(h.div).children(
+            select.label(h.span).class("select").children("Pick"),
+            Tooltip(h, {
+              props: { type: "label" },
+              view: (tip) =>
+                contents(h).children(
+                  select.trigger(tip.trigger(h.button)).children("Choose")
+                ),
+            })
+          ),
+      })
+    ),
+    (app) =>
+      Effect.gen(function* () {
+        yield* tick
+        expect(
+          app.querySelector("button")!.getAttribute("aria-labelledby")
+        ).toBe(app.querySelector(".select")!.id)
+      })
+  ))
