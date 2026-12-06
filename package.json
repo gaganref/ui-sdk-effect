@@ -322,6 +322,7 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
+    "test:install": "node scripts/test-install.mjs",
     "test:browser": "pnpm build && playwright test -c e2e/tests/playwright.config.ts"
   },
   "peerDependencies": {
