@@ -22,6 +22,7 @@ import {
   noteEarlyText,
   partState,
   present as isPresent,
+  type PrimitiveGeneric,
   ref,
   renderVersion,
   schemaOf,
@@ -32,6 +33,7 @@ import {
   unwatched,
   yieldToAuthor,
 } from "@ui-sdk/core/renderer"
+import type { AsyncResult } from "effect/reactivity"
 import { Component, Mount, Subscription, UiSchema, View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Effect, Schema, SchemaTransformation, Stream } from "effect"
@@ -1101,14 +1103,57 @@ type PartsOf<C> =
 type PartsComponent<
   P extends Primitive,
   Tags extends { [S in SlotName<P>]?: string },
-> = Component.Headless<
-  OptionsOf<P>,
-  PartsEvents<OptionsOf<P>> | SlotEvents<P>,
-  Parts<P, Tags>,
-  never,
-  never,
-  never
->
+> = ([GenericOf<P>] extends [never] ? unknown : GenericCall<P, Tags>) &
+  Component.Headless<
+    OptionsOf<P>,
+    PartsEvents<OptionsOf<P>> | SlotEvents<P>,
+    Parts<P, Tags>,
+    never,
+    never,
+    never
+  >
+
+// A generic primitive's types for parameters `T` and `U`, as React reads them.
+type GenericOf<P> = P extends { generic?: infer G extends PrimitiveGeneric }
+  ? G
+  : never
+type Applied<G, T, U> = G & { T: T; U: U }
+type DefaultOf<G extends PrimitiveGeneric, K extends "T" | "U"> = G extends {
+  defaults: Record<K, infer D>
+}
+  ? D & G[K]
+  : G[K]
+
+// The component's call for a generic primitive: its options carry the value
+// type, inferred from `items`, `value` or `defaultValue`. `props` is required
+// here, since TypeScript infers nothing through an optional one that holds a
+// union, like Select's options; a call without props takes the plain call.
+type GenericCall<
+  P extends Primitive,
+  Tags extends { [S in SlotName<P>]?: string },
+> = <
+  A extends GenericOf<P>["T"] = DefaultOf<GenericOf<P>, "T">,
+  B extends GenericOf<P>["U"] = DefaultOf<GenericOf<P>, "U">,
+  Msg = never,
+  RV = never,
+  RF = never,
+>(
+  h: View.HelperBase<Msg, unknown>,
+  options: View.Child.Options<
+    {},
+    PartsEvents<OptionsOf<P>> | SlotEvents<P>,
+    NoInfer<Msg>
+  > & {
+    readonly props: Applied<GenericOf<P>, A, B>["options"]
+    readonly fallback?:
+      | ((
+          result: AsyncResult.Failure<never, unknown>
+        ) => View.Content<NoInfer<Msg>, RF>)
+      | undefined
+    readonly view: (parts: Parts<P, Tags>) => View.Content<NoInfer<Msg>, RV>
+    readonly slots?: never
+  }
+) => View.Child<Msg, RV | NoInfer<RF>>
 
 // The slots a feature adds, by name: none for a feature whose slots aren't
 // known, like one from a list typed `Feature[]`, whose parts may not exist.

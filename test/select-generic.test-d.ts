@@ -1,0 +1,53 @@
+// Compiled by `pnpm typecheck`, never run. Select is generic, as React's is:
+// `T` comes from `items` or the value, and reaches `onValueChange`.
+import type { Html } from "effect/ui/html"
+import { Select } from "../src/select"
+
+declare const h: Html.H<never>
+type Fruit = { name: string }
+declare const apple: Fruit
+
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+    ? true
+    : false
+const exactly = <T, Expected>(_value: T, _same: Equal<T, Expected>) => {}
+
+const fromValue = Select(h, {
+  props: {
+    value: apple,
+    onValueChange: (value) => exactly<typeof value, Fruit | null>(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+const fromItems = Select(h, {
+  props: {
+    items: [{ value: 1, label: "One" }],
+    onValueChange: (value) => exactly<typeof value, number | null>(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+const fromLiterals = Select(h, {
+  props: {
+    items: ["a", "b"] as const,
+    onValueChange: (value) =>
+      exactly<typeof value, "a" | "b" | null>(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+const multiple = Select(h, {
+  props: {
+    multiple: true,
+    defaultValue: [1, 2],
+    onValueChange: (value) => exactly<typeof value, number[]>(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+const plain = Select(h, {
+  props: {
+    onValueChange: (value) => exactly<typeof value, string | null>(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+
+export { fromItems, fromLiterals, fromValue, multiple, plain }

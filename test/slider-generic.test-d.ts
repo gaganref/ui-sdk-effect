@@ -1,9 +1,10 @@
-// Compiled by `pnpm typecheck`, never run. Slider isn't generic here, as
-// Solid's is, so its callbacks' value is either shape, with nothing beside it.
+// Compiled by `pnpm typecheck`, never run. Slider is generic, as React's and
+// Solid's are: its callbacks' value has the shape of its value.
 import type { Html } from "effect/ui/html"
 import { Slider } from "../src/slider"
 
 declare const h: Html.H<never>
+declare const volume: number
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
@@ -13,16 +14,21 @@ const exactly = <T, Expected>(_value: T, _same: Equal<T, Expected>) => {}
 
 const one = Slider(h, {
   props: {
-    defaultValue: 50,
-    onValueChange: (value) =>
-      exactly<typeof value, number | number[]>(value, true),
+    value: volume,
+    onValueChange: (value) => exactly<typeof value, number>(value, true),
   },
   view: (slider) => slider.root(h.div),
 })
 const range = Slider(h, {
   props: {
     defaultValue: [20, 80],
-    onValueCommit: (value) =>
+    onValueCommit: (value) => exactly<typeof value, number[]>(value, true),
+  },
+  view: (slider) => slider.root(h.div),
+})
+const either = Slider(h, {
+  props: {
+    onValueChange: (value) =>
       exactly<typeof value, number | number[]>(value, true),
   },
   view: (slider) => slider.root(h.div),
@@ -33,4 +39,4 @@ const wrong = Slider(h, {
   view: (slider) => slider.root(h.div),
 })
 
-export { one, range, wrong }
+export { either, one, range, wrong }
