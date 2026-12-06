@@ -18,7 +18,6 @@ import {
   directNames,
   handlers as partHandlers,
   keep,
-  madeLabel,
   noteEarlyText,
   partState,
   present as isPresent,
@@ -461,8 +460,6 @@ type Shown = {
   attrs: Readonly<Record<string, unknown>>
   // Attributes the slot leaves to the part it shares its element with.
   yielded?: ReadonlyArray<string> | undefined
-  // The slot names its element over the part it shares it with.
-  ownLabel?: boolean | undefined
 }
 
 const sameRecord = (
@@ -636,42 +633,11 @@ function withText<B extends View.ElementBuilder<any, any, any, any>>(
 // Keeps an element's part attributes current as its part changes, as other
 // frameworks do without a render. A render that changes them writes them too,
 // and this goes on from what the render left on the element.
-// The parts bound to an element with the label reference each wants. A field's
-// control wins while it has one and hands the element back to the part under
-// it when it has none, as React's field merge falls back to the made label.
-type Namer = { own: boolean; label: () => unknown }
-const namers = new WeakMap<Element, Set<Namer>>()
-function labelOn(el: Element) {
-  let own: unknown
-  let other: unknown
-  for (const namer of namers.get(el) ?? []) {
-    const label = namer.label()
-    if (namer.own) {
-      own ??= label
-    } else {
-      other ??= label
-    }
-  }
-  return own ?? other
-}
-
 function keepAttrs(el: HTMLElement, part: Part, shown: Shown) {
   let current = { part, shown }
   let onElement: Record<string, unknown> = { ...shown.attrs }
-  const namer: Namer = {
-    own: shown.ownLabel === true,
-    label: () => attrsNow(current.part, current.shown)["aria-labelledby"],
-  }
-  let named = namers.get(el)
-  if (!named) {
-    namers.set(el, (named = new Set()))
-  }
-  named.add(namer)
   const sync = () => {
-    const now: Record<string, unknown> = attrsNow(current.part, current.shown)
-    if (named.size > 1 && [...named].some((other) => other.own)) {
-      now["aria-labelledby"] = labelOn(el)
-    }
+    const now = attrsNow(current.part, current.shown)
     // A textarea's value is its text, which core writes once bound.
     const skip = [
       ...(directNames(current.part) ?? []),
@@ -724,10 +690,7 @@ function keepAttrs(el: HTMLElement, part: Part, shown: Shown) {
       }
       sync()
     },
-    release: () => {
-      unsubscribe()
-      named.delete(namer)
-    },
+    release: () => unsubscribe(),
   }
 }
 
@@ -950,11 +913,6 @@ function joined(name: string, author: string, own: string) {
 function renderedKey(slot: string, props?: Record<string, unknown>) {
   const item = props?.id ?? props?.value
   return item === undefined ? slot : `${slot}\u0000${String(item)}`
-}
-
-function withoutMadeLabel(attrs: Readonly<Record<string, string>>) {
-  const { "aria-labelledby": label, ...rest } = attrs
-  return madeLabel(label) ? rest : attrs
 }
 
 /**
@@ -1338,12 +1296,6 @@ type PartsOptions = {
   readonly yieldTo?: {
     readonly [slot: string]: ReadonlyArray<string>
   }
-  /**
-   * Slots that take no label reference core made for another part on their
-   * element, like a field control's on a select's trigger: the field's label
-   * names it, as React's field drops a made label, and the author's still wins.
-   */
-  readonly ownLabel?: ReadonlyArray<string>
   /**
    * What a slot's element holds in a server render, for one the core fills
    * once bound, like a token input's editor. The client keeps that markup
@@ -1897,15 +1849,12 @@ function createParts<
             const own = part.props
             const native = options.native?.[slot]
             const yielded = options.yieldTo?.[slot]
-            const ownLabel = options.ownLabel?.includes(slot)
             const content = options.serverContent?.[slot]
             const text = options.textValue?.includes(slot)
             const shown = {} as Shown
             return builder
               .forward((node) => {
-                const author = ownLabel
-                  ? withoutMadeLabel(node.elementAttrs)
-                  : node.elementAttrs
+                const author = node.elementAttrs
                 takeOwnId(part, author.id)
                 const given =
                   native && nativeAttrs(author, native(own, p.props, node.tag))
@@ -1927,7 +1876,6 @@ function createParts<
                   start === undefined ? given : { ...given, value: start }
                 shown.props = own
                 shown.yielded = yielded
-                shown.ownLabel = ownLabel
                 shown.attrs = { ...author, ...attrs }
                 if (!content) {
                   const filled = withText(node, attrs)

@@ -1,4 +1,3 @@
-import { select } from "@ui-sdk/core/select"
 import { Html } from "effect/ui/html"
 import { Schema } from "effect"
 import { describe, expect, it } from "vitest"
@@ -8,8 +7,6 @@ import { Input, InputGroup } from "../src/input"
 import { NumberInput } from "../src/number-input"
 import { OTPInput } from "../src/otp-input"
 import { PasswordInput } from "../src/password-input"
-import { contents, createParts } from "../src/primitive"
-import { Select } from "../src/select"
 import { Separator } from "../src/separator"
 import { Slider } from "../src/slider"
 import { Textarea } from "../src/textarea"
@@ -445,53 +442,5 @@ describe("server rendering buttons and separators", () => {
         })
       )
     ).toContain('role="none"')
-  })
-})
-
-describe("server rendering a select's trigger", () => {
-  it("inside a field, is named by the field's label", async () => {
-    const html = await page((h) =>
-      Field(h, {
-        view: (field) =>
-          field.root(h.div).children(
-            field.label(h.label).children("Fruit"),
-            Select(h, {
-              props: { items: ["apple", "banana"] },
-              view: (select) =>
-                contents(h).children(
-                  select.trigger(field.control(h.button)).children("Pick")
-                ),
-            })
-          ),
-      })
-    )
-    const label = tags(html).find((tag) => tag.startsWith("<label"))
-    const button = tags(html).find((tag) => tag.startsWith("<button"))
-    expect(attribute(button, "aria-labelledby")).toBe(attribute(label, "id"))
-  })
-
-  it("from another component that yields its slot, keeps the author's label", async () => {
-    const Custom = createParts(
-      select,
-      { trigger: "button" },
-      { yieldTo: { trigger: ["data-slot"] } }
-    )
-    const html = await page((h) =>
-      Field(h, {
-        view: (field) =>
-          field.root(h.div).children(
-            field.label(h.label).children("Fruit"),
-            Custom(h, {
-              view: (custom) =>
-                custom.trigger(
-                  h.button.attr("aria-labelledby", `${field.api.id}-label`)
-                ),
-            })
-          ),
-      })
-    )
-    const label = tags(html).find((tag) => tag.startsWith("<label"))
-    const button = tags(html).find((tag) => tag.startsWith("<button"))
-    expect(attribute(button, "aria-labelledby")).toBe(attribute(label, "id"))
   })
 })
