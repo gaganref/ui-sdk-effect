@@ -1,0 +1,27 @@
+@gaganref/ui-sdk-effect
+
+This package is derived from the Effect UI adapter in a fork of UI SDK,
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The adapter (src/ and test/) comes from packages/effect in
+https://github.com/Saissaken/ui, branch effect-ui-adapter, commit
+f30939a15da4c8016f31934ad13fd47f48d64c31, written by the authors of that
+fork.
+
+UI SDK, the project that fork is based on, is
+https://github.com/vercel-labs/ui, Copyright 2026 Vercel, Inc.
+
+These files are copied from vercel-labs/ui at tag @ui-sdk/core@0.1.0-beta.24
+(commit 8285d3442736d1a6d26a31c2f34d5672a5e254be), with their imports changed
+to @ui-sdk/core's public entries:
+
+  test/core/after-mount.ts        from packages/core/test/after-mount.ts
+  test/core/after-mount.cases.ts  from packages/core/test/after-mount.cases.ts
+  test/core/testing/markup.ts     from packages/core/src/testing/markup.ts
+  test/core/testing/schema.ts     from packages/core/src/testing/schema.ts
+  test/perf/budgets.ts            two entries of tests/perf/budgets.ts
+
+scripts/build.mjs is adapted from scripts/build in vercel-labs/ui.
+
+Changes made in this repository are recorded in its git history, starting
+from an unedited import of the fork's folder.
