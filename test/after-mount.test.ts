@@ -13,8 +13,8 @@ import { Effect, Exit, Queue, Schema, Scope, Stream } from "effect"
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { afterEach, describe, expect, test, vi } from "vitest"
-import { parseMarkup, type MarkupNode } from "../../core/src/testing/markup"
-import { slotProps } from "../../core/src/testing/schema"
+import { parseMarkup, type MarkupNode } from "./core/testing/markup"
+import { slotProps } from "./core/testing/schema"
 import {
   baseOptions,
   changesOf,
@@ -23,8 +23,8 @@ import {
   tabStopProblem,
   title,
   withAttribute,
-} from "../../core/test/after-mount"
-import { cases, type Case } from "../../core/test/after-mount.cases"
+} from "./core/after-mount"
+import { cases, type Case } from "./core/after-mount.cases"
 import * as exported from "../src"
 import { contents } from "../src/primitive"
 import { formInputs } from "../src/form-inputs"

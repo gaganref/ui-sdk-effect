@@ -12,10 +12,13 @@ import { tick } from "./helpers"
 // leaves the element as core's `applyAttrs` would: booleans, `hidden`, styles,
 // and inputs' `checked` and `value`, for every component at once.
 
-const coreSrc = path.join(import.meta.dirname, "../../core/src")
+const coreDist = path.join(
+  import.meta.dirname,
+  "../node_modules/@ui-sdk/core/dist"
+)
 
 // The primitives, found by what each core module exports.
-const modules = import.meta.glob("../../core/src/**/*.ts", {
+const modules = import.meta.glob("../node_modules/@ui-sdk/core/dist/**/*.js", {
   eager: true,
 }) as Record<string, Record<string, unknown>>
 const primitives = Object.entries(modules).flatMap(([file, module]) =>
@@ -25,7 +28,7 @@ const primitives = Object.entries(modules).flatMap(([file, module]) =>
         typeof value === "function" && isPrimitive(value as Primitive)
     )
     .map(([name, value]) => ({
-      name: `${path.basename(file, ".ts")}.${name}`,
+      name: `${path.basename(file, ".js")}.${name}`,
       create: value as Primitive,
     }))
 )
@@ -43,11 +46,11 @@ function isPrimitive(candidate: Primitive) {
 // don't list theirs. A slot a primitive lacks throws on `attrs`, and is skipped.
 const slotNames = [
   ...new Set(
-    readdirSync(coreSrc, { recursive: true, encoding: "utf8" })
-      .filter((file) => file.endsWith(".ts"))
+    readdirSync(coreDist, { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".js"))
       .flatMap((file) =>
         [
-          ...readFileSync(path.join(coreSrc, file), "utf8").matchAll(
+          ...readFileSync(path.join(coreDist, file), "utf8").matchAll(
             /^\s+("?)([\w-]+)\1\s*:\s*slot[<(]/gm
           ),
         ].map((match) => match[2]!)
