@@ -22,6 +22,7 @@ import {
   ConnectedPopover,
   createPopoverController,
   Popover,
+  type PopoverController,
 } from "../src/popover"
 import { contents } from "../src/primitive"
 import { ConnectedSelect, createSelectController, Select } from "../src/select"
@@ -434,7 +435,7 @@ const flipping = (view: (h: H, flipped: boolean) => Node) =>
 const popoverWithContent = (h: H, key: string, controller: object) =>
   Popover(h, {
     key,
-    props: { controller },
+    props: { controller: controller as PopoverController },
     view: (popover) =>
       contents(h).children(
         popover.present("content")
