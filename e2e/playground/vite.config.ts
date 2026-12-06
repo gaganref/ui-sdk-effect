@@ -1,34 +1,18 @@
-import { svelte } from "@sveltejs/vite-plugin-svelte"
-import react from "@vitejs/plugin-react"
-import vue from "@vitejs/plugin-vue"
-import solid from "@solidjs/vite-plugin"
-import tailwind from "@tailwindcss/vite"
+import { fileURLToPath } from "node:url"
 import { defineConfig } from "vite"
-import { compiledAngular } from "./angular-plugin"
-import { ssrFixtures } from "./ssr-plugin"
-import { solidSsr } from "./solid-ssr.ts"
-
-// Solid and React both compile .tsx, so each plugin takes its own files.
-const solidFiles = [
-  "**/packages/solid/**",
-  "**/fixtures/*/solid*.tsx",
-  "**/examples/*/solid/**",
-  "**/examples/components/*/solid/**",
-]
+import { ssrFixtures } from "./ssr-plugin.ts"
 
 export default defineConfig({
-  plugins: [
-    react({ exclude: solidFiles }),
-    vue(),
-    svelte(),
-    solid({ include: solidFiles, ssr: true }),
-    solidSsr(),
-    tailwind(),
-    ssrFixtures(),
-    compiledAngular(),
-  ],
-  // The linker runs on Angular's packages as files, not as a bundled dependency.
-  optimizeDeps: {
-    exclude: ["@angular/core", "@angular/common", "@angular/platform-browser"],
+  plugins: [ssrFixtures()],
+  resolve: {
+    alias: [
+      {
+        find: /^tests\//,
+        replacement: fileURLToPath(new URL("../tests/", import.meta.url)),
+      },
+    ],
   },
+  // main.ts loads core's own modules by file, so core is served as files,
+  // not bundled, and those are the instances the adapter uses.
+  optimizeDeps: { exclude: ["@ui-sdk/core"] },
 })

@@ -1,10 +1,10 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   Calendar,
   type CalendarValue,
   createCalendarController,
-} from "@ui-sdk/effect/calendar"
+} from "@gaganref/ui-sdk-effect/calendar"
 import { Schema } from "effect"
 import {
   calendarAction,

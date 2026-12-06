@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Meter } from "@ui-sdk/effect/meter"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Meter } from "@gaganref/ui-sdk-effect/meter"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

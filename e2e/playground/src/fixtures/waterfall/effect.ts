@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { createWaterfallController, Waterfall } from "@ui-sdk/effect/waterfall"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { createWaterfallController, Waterfall } from "@gaganref/ui-sdk-effect/waterfall"
 import { Schema } from "effect"
 import {
   describeWaterfall,

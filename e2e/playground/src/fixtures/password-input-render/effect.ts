@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { PasswordInput } from "@ui-sdk/effect/password-input"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { PasswordInput } from "@gaganref/ui-sdk-effect/password-input"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

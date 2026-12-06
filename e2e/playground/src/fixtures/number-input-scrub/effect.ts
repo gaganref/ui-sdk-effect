@@ -1,10 +1,10 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   ConnectedNumberInput,
   createNumberInputController,
   NumberInput,
-} from "@ui-sdk/effect/number-input"
+} from "@gaganref/ui-sdk-effect/number-input"
 import { Schema } from "effect"
 import { numberInputScrubFixture as f } from "tests/fixtures/number-input-scrub.ts"
 import { mountEffect } from "../../effect/mount"

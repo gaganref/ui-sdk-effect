@@ -1,7 +1,7 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { NumberInput } from "@ui-sdk/effect/number-input"
-import { Slider } from "@ui-sdk/effect/slider"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { NumberInput } from "@gaganref/ui-sdk-effect/number-input"
+import { Slider } from "@gaganref/ui-sdk-effect/slider"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

@@ -1,8 +1,8 @@
-import { Html } from "@effect/ui/html"
-import { Menu } from "@ui-sdk/effect/menu"
-import { contents, type PartsOf } from "@ui-sdk/effect/primitive"
-import { Select } from "@ui-sdk/effect/select"
-import { Tooltip } from "@ui-sdk/effect/tooltip"
+import { Html } from "effect/ui/html"
+import { Menu } from "@gaganref/ui-sdk-effect/menu"
+import { contents, type PartsOf } from "@gaganref/ui-sdk-effect/primitive"
+import { Select } from "@gaganref/ui-sdk-effect/select"
+import { Tooltip } from "@gaganref/ui-sdk-effect/tooltip"
 import { Schema } from "effect"
 import {
   countRender,

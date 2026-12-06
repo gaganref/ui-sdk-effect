@@ -1,8 +1,8 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { createDateInputController, DateInput } from "@ui-sdk/effect/date-input"
-import { Field } from "@ui-sdk/effect/field"
-import { TimeInput } from "@ui-sdk/effect/time-input"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { createDateInputController, DateInput } from "@gaganref/ui-sdk-effect/date-input"
+import { Field } from "@gaganref/ui-sdk-effect/field"
+import { TimeInput } from "@gaganref/ui-sdk-effect/time-input"
 import { Schema } from "effect"
 import {
   dateInputAction,

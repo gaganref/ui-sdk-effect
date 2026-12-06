@@ -10,9 +10,6 @@ type Renderer = {
 }
 
 const renderers: Record<string, string> = {
-  svelte: "/src/ssr.ts",
-  vue: "/src/ssr/vue.ts",
-  angular: "/src/ssr/angular.ts",
   effect: "/src/ssr/effect.ts",
 }
 
@@ -49,20 +46,6 @@ function ssrFixtures() {
     }
   return {
     name: "ssr-fixtures",
-    // Workspace packages ship TypeScript source with extensionless imports,
-    // which Node can't load on its own, so Vite transforms them.
-    config: () => ({ ssr: { noExternal: [/^@ui-sdk\//, "tests"] } }),
-    configResolved(config) {
-      // vite-plugin-svelte externalizes the dependencies of a package that
-      // peers on Svelte, and `external` wins over `noExternal`.
-      const ours = (dep: string | RegExp) =>
-        typeof dep === "string" && dep.startsWith("@ui-sdk/")
-      for (const resolve of [config.ssr, config.environments.ssr?.resolve]) {
-        if (Array.isArray(resolve?.external)) {
-          resolve.external = resolve.external.filter((dep) => !ours(dep))
-        }
-      }
-    },
     configureServer(server) {
       server.middlewares.use(
         handle((entry) => server.ssrLoadModule(entry) as Promise<Renderer>)

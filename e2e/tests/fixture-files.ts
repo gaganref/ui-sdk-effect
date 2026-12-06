@@ -3,13 +3,13 @@ import { fileURLToPath } from "node:url"
 
 // Which playground fixtures exist, read from the files the playground loads:
 // /?fixture=menu&framework=react-ssr loads fixtures/menu/react-ssr.tsx (see
-// apps/playground/src/main.ts). Specs skip themselves where a fixture is
+// playground/src/main.ts). Specs skip themselves where a fixture is
 // missing, so knowing it up front saves a page load per skipped test, and
 // keeps specs that only skip out of a project, which matters because shards
 // split projects by test count.
 
 const fixtureRoot = fileURLToPath(
-  new URL("../apps/playground/src/fixtures/", import.meta.url)
+  new URL("../playground/src/fixtures/", import.meta.url)
 )
 const specRoot = fileURLToPath(new URL("specs/", import.meta.url))
 

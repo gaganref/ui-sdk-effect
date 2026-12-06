@@ -1,12 +1,12 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Menu } from "@ui-sdk/effect/menu"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Menu } from "@gaganref/ui-sdk-effect/menu"
 import {
   ConnectedPopover,
   createPopoverController,
   Popover,
-} from "@ui-sdk/effect/popover"
-import { contents } from "@ui-sdk/effect/primitive"
+} from "@gaganref/ui-sdk-effect/popover"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Schema } from "effect"
 import {
   popoverContentOptions,

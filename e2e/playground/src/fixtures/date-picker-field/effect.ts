@@ -1,7 +1,7 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { DatePicker } from "@ui-sdk/effect/date-picker"
-import { Field } from "@ui-sdk/effect/field"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { DatePicker } from "@gaganref/ui-sdk-effect/date-picker"
+import { Field } from "@gaganref/ui-sdk-effect/field"
 import { Schema } from "effect"
 import {
   datePickerFieldFixture as f,

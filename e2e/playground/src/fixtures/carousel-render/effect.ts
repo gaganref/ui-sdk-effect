@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Carousel } from "@ui-sdk/effect/carousel"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Carousel } from "@gaganref/ui-sdk-effect/carousel"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

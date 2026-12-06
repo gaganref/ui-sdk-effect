@@ -1,13 +1,13 @@
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { formatShortcut } from "@ui-sdk/core"
-import { Menu, menuCheckable } from "@ui-sdk/effect/menu"
+import { Menu, menuCheckable } from "@gaganref/ui-sdk-effect/menu"
 import {
   createMenubarController,
   Menubar,
   type MenubarController,
-} from "@ui-sdk/effect/menubar"
-import { contents } from "@ui-sdk/effect/primitive"
+} from "@gaganref/ui-sdk-effect/menubar"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Schema } from "effect"
 import { menubarFixture as f, menubarOptions } from "tests/fixtures/menubar.ts"
 import { mountEffect } from "../../effect/mount"

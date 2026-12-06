@@ -1,10 +1,10 @@
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   Command,
   type CommandData,
   type CommandDataItem,
-} from "@ui-sdk/effect/command"
+} from "@gaganref/ui-sdk-effect/command"
 import { Schema } from "effect"
 import {
   commandData,

@@ -2,7 +2,7 @@ import "./index.css"
 
 // The page at / with no fixture: every fixture, with a link per framework
 // entry, so a person can browse what the specs run against.
-const frameworks = ["react", "vue", "svelte", "web"]
+const frameworks = ["effect"]
 
 // ./fixtures/menu/react-data.tsx -> ["menu", "react-data"]. Files that aren't
 // framework entries, like data.ts or shell.ts, are skipped.

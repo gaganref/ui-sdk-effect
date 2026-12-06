@@ -1,7 +1,7 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Field } from "@ui-sdk/effect/field"
-import { RadioGroup } from "@ui-sdk/effect/radio"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Field } from "@gaganref/ui-sdk-effect/field"
+import { RadioGroup } from "@gaganref/ui-sdk-effect/radio"
 import { Schema } from "effect"
 import {
   fieldRadiosFixture as f,

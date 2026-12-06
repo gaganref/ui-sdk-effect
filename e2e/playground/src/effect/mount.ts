@@ -1,5 +1,5 @@
-import type { Component } from "@effect/ui"
-import { BrowserHost } from "@effect/ui/html"
+import type { Component } from "effect/ui"
+import { BrowserHost } from "effect/ui/html"
 import { Effect, Scope } from "effect"
 
 // Each element's mount runs in a fiber on Effect UI's scheduler (postTask or a

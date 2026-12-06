@@ -1,11 +1,11 @@
-import { Mount, UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Mount, UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   createListboxController,
   formInputs,
   Listbox,
-} from "@ui-sdk/effect/listbox"
-import { contents } from "@ui-sdk/effect/primitive"
+} from "@gaganref/ui-sdk-effect/listbox"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Effect, Queue, Schema, Stream } from "effect"
 import { onItemsChange } from "tests/fixtures/items.ts"
 import {

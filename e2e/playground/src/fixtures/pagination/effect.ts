@@ -1,9 +1,9 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   createPaginationController,
   Pagination,
-} from "@ui-sdk/effect/pagination"
+} from "@gaganref/ui-sdk-effect/pagination"
 import { Schema } from "effect"
 import {
   paginationAction,

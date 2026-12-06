@@ -1,5 +1,5 @@
-import { Html } from "@effect/ui/html"
-import { Timeline } from "@ui-sdk/effect/timeline"
+import { Html } from "effect/ui/html"
+import { Timeline } from "@gaganref/ui-sdk-effect/timeline"
 import { Schema } from "effect"
 import { mountWhenAsked, perfItems, perfSize } from "tests/fixtures/perf.ts"
 import { mountEffect } from "../../effect/mount"

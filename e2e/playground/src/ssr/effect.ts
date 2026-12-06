@@ -1,5 +1,5 @@
-import type { Component } from "@effect/ui"
-import { HtmlServer } from "@effect/ui/html"
+import type { Component } from "effect/ui"
+import { HtmlServer } from "effect/ui/html"
 import { Effect } from "effect"
 
 // Renders an Effect fixture in Node for `/__ssr`, with the page's URL

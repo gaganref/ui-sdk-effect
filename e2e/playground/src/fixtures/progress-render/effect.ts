@@ -1,8 +1,8 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Avatar } from "@ui-sdk/effect/avatar"
-import { OTPInput } from "@ui-sdk/effect/otp-input"
-import { Progress } from "@ui-sdk/effect/progress"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Avatar } from "@gaganref/ui-sdk-effect/avatar"
+import { OTPInput } from "@gaganref/ui-sdk-effect/otp-input"
+import { Progress } from "@gaganref/ui-sdk-effect/progress"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

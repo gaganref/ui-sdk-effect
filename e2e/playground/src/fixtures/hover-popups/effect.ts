@@ -1,9 +1,9 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { HoverCard } from "@ui-sdk/effect/hover-card"
-import { Popover } from "@ui-sdk/effect/popover"
-import { contents } from "@ui-sdk/effect/primitive"
-import { Tooltip } from "@ui-sdk/effect/tooltip"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { HoverCard } from "@gaganref/ui-sdk-effect/hover-card"
+import { Popover } from "@gaganref/ui-sdk-effect/popover"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
+import { Tooltip } from "@gaganref/ui-sdk-effect/tooltip"
 import { Schema } from "effect"
 import {
   describeChange,

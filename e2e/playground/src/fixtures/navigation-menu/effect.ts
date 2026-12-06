@@ -1,9 +1,9 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   NavigationMenu,
   type NavigationMenuApi,
-} from "@ui-sdk/effect/navigation-menu"
+} from "@gaganref/ui-sdk-effect/navigation-menu"
 import { Schema } from "effect"
 import {
   navigationMenuAction,

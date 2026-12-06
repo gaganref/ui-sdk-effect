@@ -1,6 +1,6 @@
-import { Html } from "@effect/ui/html"
-import { contents, type PartsOf } from "@ui-sdk/effect/primitive"
-import { Select } from "@ui-sdk/effect/select"
+import { Html } from "effect/ui/html"
+import { contents, type PartsOf } from "@gaganref/ui-sdk-effect/primitive"
+import { Select } from "@gaganref/ui-sdk-effect/select"
 import { Schema } from "effect"
 import {
   countRender,

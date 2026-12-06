@@ -1,10 +1,10 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Field } from "@ui-sdk/effect/field"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Field } from "@gaganref/ui-sdk-effect/field"
 import {
   createPasswordInputController,
   PasswordInput,
-} from "@ui-sdk/effect/password-input"
+} from "@gaganref/ui-sdk-effect/password-input"
 import { Schema } from "effect"
 import {
   passwordInputAction,

@@ -1,8 +1,8 @@
-import { Mount, UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { createAsyncOptions } from "@ui-sdk/effect/async-options"
-import { Autocomplete, type ListData } from "@ui-sdk/effect/autocomplete"
-import { contents } from "@ui-sdk/effect/primitive"
+import { Mount, UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { createAsyncOptions } from "@gaganref/ui-sdk-effect/async-options"
+import { Autocomplete, type ListData } from "@gaganref/ui-sdk-effect/autocomplete"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Effect, Queue, Schema, Stream } from "effect"
 import {
   autocompleteFixture as f,

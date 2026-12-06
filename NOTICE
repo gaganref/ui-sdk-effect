@@ -23,5 +23,38 @@ to @ui-sdk/core's public entries:
 
 scripts/build.mjs is adapted from scripts/build in vercel-labs/ui.
 
+The browser harness in e2e/ is copied from the same fork commit
+(f30939a15da4c8016f31934ad13fd47f48d64c31). Each file keeps its path:
+
+  e2e/tests/<path>       from tests/<path>
+  e2e/playground/<path>  from apps/playground/<path>
+
+Only the files the effect, effect-data, effect-ssr and effect-sheet
+Playwright projects load are copied:
+
+  tests/specs/              the spec files those projects run, 331 of the
+                            332 (agent.rules.spec.ts is left out), and
+                            every *.helpers.ts
+  tests/fixtures/           every file but agent-reach.ts
+  tests/perf/               budgets.ts, drag.ts, init.ts, leaks.ts
+  tests/                    fixtures.ts, fixture-files.ts, css.d.ts,
+                            playwright.config.ts
+  apps/playground/          index.html, ssr-plugin.ts, vite.config.ts
+  apps/playground/src/      main.ts, index.ts, index.css, effect/mount.ts,
+                            ssr/effect.ts, ssr/effect-hydrate.ts
+  apps/playground/src/fixtures/<name>/
+                            effect.ts, effect-ssr.ts and effect-data.ts,
+                            plus dialog/shared.ts, dialog-patterns/shared.ts,
+                            toast/shared.ts and menu-cases/data.ts
+
+Imports of @ui-sdk/effect became @gaganref/ui-sdk-effect, and imports of
+@effect/ui became effect/ui. playwright.config.ts keeps only the Effect
+projects. vite.config.ts and ssr-plugin.ts keep only what Effect needs.
+main.ts loads core's modules from the @ui-sdk/core build in node_modules
+instead of core's source, and drops the Solid setup. index.ts lists Effect
+fixtures. fixture-files.ts and fixtures/toast/shared.ts point at the new
+paths. Five spec files mark the Effect runs that fail at that commit as
+expected to fail, each with its reason.
+
 Changes made in this repository are recorded in its git history, starting
 from an unedited import of the fork's folder.

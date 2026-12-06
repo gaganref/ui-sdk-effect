@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Toolbar } from "@ui-sdk/effect/toolbar"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Toolbar } from "@gaganref/ui-sdk-effect/toolbar"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

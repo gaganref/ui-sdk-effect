@@ -1,6 +1,6 @@
-import { Subscription, UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { NavigationMenu } from "@ui-sdk/effect/navigation-menu"
+import { Subscription, UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { NavigationMenu } from "@gaganref/ui-sdk-effect/navigation-menu"
 import { Schema } from "effect"
 import {
   exposeNavigationMenuValue,

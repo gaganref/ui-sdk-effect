@@ -1,10 +1,10 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   createResizableController,
   Resizable,
   type ResizableLayoutChangeDetails,
-} from "@ui-sdk/effect/resizable"
+} from "@gaganref/ui-sdk-effect/resizable"
 import { Schema } from "effect"
 import {
   formatLayout,

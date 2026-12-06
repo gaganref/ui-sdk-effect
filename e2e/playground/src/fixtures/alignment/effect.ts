@@ -1,5 +1,5 @@
-import { Command, UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Command, UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   ConnectedMenu,
   createMenuController,
@@ -7,10 +7,10 @@ import {
   menuCheckable,
   menuContextTrigger,
   type MenuDataItem,
-} from "@ui-sdk/effect/menu"
-import { createPopoverController, Popover } from "@ui-sdk/effect/popover"
-import { contents } from "@ui-sdk/effect/primitive"
-import { createTabsController, Tabs } from "@ui-sdk/effect/tabs"
+} from "@gaganref/ui-sdk-effect/menu"
+import { createPopoverController, Popover } from "@gaganref/ui-sdk-effect/popover"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
+import { createTabsController, Tabs } from "@gaganref/ui-sdk-effect/tabs"
 import { Effect, Schema } from "effect"
 import {
   alignmentFixture,

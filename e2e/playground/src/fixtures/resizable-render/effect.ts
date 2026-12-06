@@ -1,7 +1,7 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import type { PartsOf } from "@ui-sdk/effect/primitive"
-import { Resizable } from "@ui-sdk/effect/resizable"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import type { PartsOf } from "@gaganref/ui-sdk-effect/primitive"
+import { Resizable } from "@gaganref/ui-sdk-effect/resizable"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

@@ -1,12 +1,12 @@
-import { Subscription, UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Button } from "@ui-sdk/effect/button"
-import { Separator } from "@ui-sdk/effect/separator"
+import { Subscription, UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Button } from "@gaganref/ui-sdk-effect/button"
+import { Separator } from "@gaganref/ui-sdk-effect/separator"
 import {
   createToggleGroupController,
   Toggle,
   ToggleGroup,
-} from "@ui-sdk/effect/toggle"
+} from "@gaganref/ui-sdk-effect/toggle"
 import { Effect, Schema, Stream } from "effect"
 import { changedValue, toggleOptions } from "tests/fixtures/page.ts"
 import { toggleAction, toggleFixture } from "tests/fixtures/toggle.ts"

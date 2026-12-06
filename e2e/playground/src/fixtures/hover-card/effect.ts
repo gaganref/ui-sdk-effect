@@ -1,7 +1,7 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { HoverCard } from "@ui-sdk/effect/hover-card"
-import { contents } from "@ui-sdk/effect/primitive"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { HoverCard } from "@gaganref/ui-sdk-effect/hover-card"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Schema } from "effect"
 import {
   hoverCardContentOptions,

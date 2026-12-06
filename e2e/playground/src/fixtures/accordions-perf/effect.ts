@@ -1,5 +1,5 @@
-import { Html } from "@effect/ui/html"
-import { Accordion } from "@ui-sdk/effect/accordion"
+import { Html } from "effect/ui/html"
+import { Accordion } from "@gaganref/ui-sdk-effect/accordion"
 import { Schema } from "effect"
 import { mountWhenAsked, perfSize } from "tests/fixtures/perf.ts"
 import { mountEffect } from "../../effect/mount"

@@ -1,6 +1,6 @@
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { createTreeController, Tree } from "@ui-sdk/effect/tree"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { createTreeController, Tree } from "@gaganref/ui-sdk-effect/tree"
 import { Schema } from "effect"
 import { treeOptions } from "tests/fixtures/page.ts"
 import {

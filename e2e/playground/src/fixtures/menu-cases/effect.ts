@@ -1,8 +1,8 @@
-import { Subscription, UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Subscription, UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { formatShortcut } from "@ui-sdk/core"
-import { Menu, menuCheckable } from "@ui-sdk/effect/menu"
-import { contents } from "@ui-sdk/effect/primitive"
+import { Menu, menuCheckable } from "@gaganref/ui-sdk-effect/menu"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Effect, Queue, Schema, Stream } from "effect"
 import { mountEffect } from "../../effect/mount"
 

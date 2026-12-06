@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { contents } from "@ui-sdk/effect/primitive"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import {
   fromText,
   TokenInput,
@@ -8,11 +8,11 @@ import {
   TokenInputTokens,
   type TokenInputValue,
   toText,
-} from "@ui-sdk/effect/token-input"
+} from "@gaganref/ui-sdk-effect/token-input"
 import {
   TriggerMenu,
   type TriggerMenuDataItem,
-} from "@ui-sdk/effect/trigger-menu"
+} from "@gaganref/ui-sdk-effect/trigger-menu"
 import { Schema } from "effect"
 import {
   pendingSelect,

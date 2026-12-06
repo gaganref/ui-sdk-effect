@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Collapsible } from "@ui-sdk/effect/collapsible"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Collapsible } from "@gaganref/ui-sdk-effect/collapsible"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

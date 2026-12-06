@@ -1,10 +1,10 @@
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Menu } from "@ui-sdk/effect/menu"
-import { NumberInput } from "@ui-sdk/effect/number-input"
-import { contents } from "@ui-sdk/effect/primitive"
-import { Toggle, ToggleGroup } from "@ui-sdk/effect/toggle"
-import { createToolbarController, Toolbar } from "@ui-sdk/effect/toolbar"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Menu } from "@gaganref/ui-sdk-effect/menu"
+import { NumberInput } from "@gaganref/ui-sdk-effect/number-input"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
+import { Toggle, ToggleGroup } from "@gaganref/ui-sdk-effect/toggle"
+import { createToolbarController, Toolbar } from "@gaganref/ui-sdk-effect/toolbar"
 import { Schema } from "effect"
 import {
   toolbarFixture as f,

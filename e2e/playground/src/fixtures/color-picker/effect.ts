@@ -1,9 +1,9 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   ColorPicker,
   createColorPickerController,
-} from "@ui-sdk/effect/color-picker"
+} from "@gaganref/ui-sdk-effect/color-picker"
 import { Schema } from "effect"
 import { colorPickerFixture } from "tests/fixtures/color-picker.ts"
 import { colorPickerOptions } from "tests/fixtures/page.ts"

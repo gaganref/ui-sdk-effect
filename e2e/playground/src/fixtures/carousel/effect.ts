@@ -1,10 +1,10 @@
-import { Subscription, UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Subscription, UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   Carousel,
   ConnectedCarousel,
   createCarouselController,
-} from "@ui-sdk/effect/carousel"
+} from "@gaganref/ui-sdk-effect/carousel"
 import { Schema } from "effect"
 import { carouselFixture, carouselOptions } from "tests/fixtures/carousel.ts"
 import { mountEffect } from "../../effect/mount"

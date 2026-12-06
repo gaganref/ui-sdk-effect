@@ -1,12 +1,12 @@
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Popover } from "@ui-sdk/effect/popover"
-import { contents } from "@ui-sdk/effect/primitive"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Popover } from "@gaganref/ui-sdk-effect/popover"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import {
   ConnectedTooltip,
   createTooltipController,
   Tooltip,
-} from "@ui-sdk/effect/tooltip"
+} from "@gaganref/ui-sdk-effect/tooltip"
 import { Schema } from "effect"
 import {
   tooltipContentOptions,

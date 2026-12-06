@@ -1,10 +1,10 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   createImageCropperController,
   ImageCropper,
   type ImageCropperCropChangeDetails,
-} from "@ui-sdk/effect/image-cropper"
+} from "@gaganref/ui-sdk-effect/image-cropper"
 import { Schema } from "effect"
 import {
   describeCrop,

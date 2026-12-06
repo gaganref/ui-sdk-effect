@@ -1,6 +1,6 @@
-import { Html } from "@effect/ui/html"
-import { contents } from "@ui-sdk/effect/primitive"
-import { Tooltip } from "@ui-sdk/effect/tooltip"
+import { Html } from "effect/ui/html"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
+import { Tooltip } from "@gaganref/ui-sdk-effect/tooltip"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

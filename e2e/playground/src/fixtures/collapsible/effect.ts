@@ -1,9 +1,9 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   Collapsible,
   createCollapsibleController,
-} from "@ui-sdk/effect/collapsible"
+} from "@gaganref/ui-sdk-effect/collapsible"
 import { Schema } from "effect"
 import { collapsibleFixture } from "tests/fixtures/collapsible.ts"
 import { collapsibleOptions } from "tests/fixtures/page.ts"

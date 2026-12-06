@@ -1,10 +1,10 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Dialog } from "@ui-sdk/effect/dialog"
-import { Drawer } from "@ui-sdk/effect/drawer"
-import { Menu } from "@ui-sdk/effect/menu"
-import { createPopoverController, Popover } from "@ui-sdk/effect/popover"
-import { contents } from "@ui-sdk/effect/primitive"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Dialog } from "@gaganref/ui-sdk-effect/dialog"
+import { Drawer } from "@gaganref/ui-sdk-effect/drawer"
+import { Menu } from "@gaganref/ui-sdk-effect/menu"
+import { createPopoverController, Popover } from "@gaganref/ui-sdk-effect/popover"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Schema } from "effect"
 import {
   contentFor,

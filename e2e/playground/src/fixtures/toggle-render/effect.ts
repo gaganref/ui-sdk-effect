@@ -1,8 +1,8 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Button } from "@ui-sdk/effect/button"
-import { Separator } from "@ui-sdk/effect/separator"
-import { Toggle, ToggleGroup } from "@ui-sdk/effect/toggle"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Button } from "@gaganref/ui-sdk-effect/button"
+import { Separator } from "@gaganref/ui-sdk-effect/separator"
+import { Toggle, ToggleGroup } from "@gaganref/ui-sdk-effect/toggle"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

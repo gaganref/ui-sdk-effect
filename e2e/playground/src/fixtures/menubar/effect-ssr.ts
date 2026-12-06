@@ -1,4 +1,4 @@
-import { createMenubarController } from "@ui-sdk/effect/menubar"
+import { createMenubarController } from "@gaganref/ui-sdk-effect/menubar"
 import { hydrateEffect } from "../../ssr/effect-hydrate"
 import { fixture } from "./effect"
 

@@ -1,5 +1,5 @@
-import { Html } from "@effect/ui/html"
-import { Toolbar } from "@ui-sdk/effect/toolbar"
+import { Html } from "effect/ui/html"
+import { Toolbar } from "@gaganref/ui-sdk-effect/toolbar"
 import { Schema } from "effect"
 import { mountWhenAsked, perfItems, perfSize } from "tests/fixtures/perf.ts"
 import { mountEffect } from "../../effect/mount"

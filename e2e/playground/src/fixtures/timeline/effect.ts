@@ -1,6 +1,6 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { createTimelineController, Timeline } from "@ui-sdk/effect/timeline"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { createTimelineController, Timeline } from "@gaganref/ui-sdk-effect/timeline"
 import { Schema } from "effect"
 import {
   advance,

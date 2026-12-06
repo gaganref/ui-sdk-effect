@@ -1,5 +1,5 @@
-import { Html } from "@effect/ui/html"
-import { Slider } from "@ui-sdk/effect/slider"
+import { Html } from "effect/ui/html"
+import { Slider } from "@gaganref/ui-sdk-effect/slider"
 import { Schema } from "effect"
 import { mountWhenAsked, perfSize } from "tests/fixtures/perf.ts"
 import { mountEffect } from "../../effect/mount"

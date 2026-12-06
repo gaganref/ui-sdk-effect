@@ -1,12 +1,12 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { AlertDialog, createConfirm } from "@ui-sdk/effect/alert-dialog"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { AlertDialog, createConfirm } from "@gaganref/ui-sdk-effect/alert-dialog"
 import {
   ConnectedDialog,
   createDialogController,
   Dialog,
-} from "@ui-sdk/effect/dialog"
-import { contents } from "@ui-sdk/effect/primitive"
+} from "@gaganref/ui-sdk-effect/dialog"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Schema } from "effect"
 import {
   alertDialogFixture,

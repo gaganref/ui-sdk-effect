@@ -1,6 +1,6 @@
-import { UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { DatePicker, type DatePickerValue } from "@ui-sdk/effect/date-picker"
+import { UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { DatePicker, type DatePickerValue } from "@gaganref/ui-sdk-effect/date-picker"
 import { Schema } from "effect"
 import {
   datePickerAction,

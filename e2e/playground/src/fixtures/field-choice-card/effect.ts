@@ -1,8 +1,8 @@
-import { Subscription, UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Checkbox } from "@ui-sdk/effect/checkbox"
-import { Field, fieldOutside } from "@ui-sdk/effect/field"
-import { contents } from "@ui-sdk/effect/primitive"
+import { Subscription, UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Checkbox } from "@gaganref/ui-sdk-effect/checkbox"
+import { Field, fieldOutside } from "@gaganref/ui-sdk-effect/field"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Effect, Schema, Stream } from "effect"
 import {
   fieldChoiceCardFixture as f,

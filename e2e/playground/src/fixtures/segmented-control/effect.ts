@@ -1,9 +1,9 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import {
   createSegmentedControlController,
   SegmentedControl,
-} from "@ui-sdk/effect/segmented-control"
+} from "@gaganref/ui-sdk-effect/segmented-control"
 import { Schema } from "effect"
 import {
   indicatorOptions,

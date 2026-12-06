@@ -1,8 +1,8 @@
-import { Subscription, UiSchema, type View } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Subscription, UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { selectAllKey } from "@ui-sdk/core/renderer"
-import { Field } from "@ui-sdk/effect/field"
-import { contents } from "@ui-sdk/effect/primitive"
+import { Field } from "@gaganref/ui-sdk-effect/field"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import {
   ConnectedSelect,
   createSelectController,
@@ -10,7 +10,7 @@ import {
   type ListData,
   Select,
   selectSelectAll,
-} from "@ui-sdk/effect/select"
+} from "@gaganref/ui-sdk-effect/select"
 import { Schema } from "effect"
 import { onItemsChange } from "tests/fixtures/items.ts"
 import {

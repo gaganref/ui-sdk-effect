@@ -1,8 +1,8 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Field, FieldSet } from "@ui-sdk/effect/field"
-import { Input, InputGroup } from "@ui-sdk/effect/input"
-import { Textarea } from "@ui-sdk/effect/textarea"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Field, FieldSet } from "@gaganref/ui-sdk-effect/field"
+import { Input, InputGroup } from "@gaganref/ui-sdk-effect/input"
+import { Textarea } from "@gaganref/ui-sdk-effect/textarea"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

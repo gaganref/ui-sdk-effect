@@ -1,6 +1,6 @@
-import { Html } from "@effect/ui/html"
-import { Popover } from "@ui-sdk/effect/popover"
-import { contents } from "@ui-sdk/effect/primitive"
+import { Html } from "effect/ui/html"
+import { Popover } from "@gaganref/ui-sdk-effect/popover"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Schema } from "effect"
 import { mountEffect } from "../../effect/mount"
 

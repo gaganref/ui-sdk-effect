@@ -1,7 +1,7 @@
-import { UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
-import { Field } from "@ui-sdk/effect/field"
-import { NumberInput } from "@ui-sdk/effect/number-input"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Field } from "@gaganref/ui-sdk-effect/field"
+import { NumberInput } from "@gaganref/ui-sdk-effect/number-input"
 import { Schema } from "effect"
 import {
   numberInputFixture as f,

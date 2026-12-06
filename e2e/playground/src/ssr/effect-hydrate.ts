@@ -1,8 +1,8 @@
 // Shows an `effect-ssr` fixture's server HTML, then hydrates it. Effect UI
 // silently rebuilds nodes that don't match, so every server element it
 // replaced or added is recorded as a mismatch, with what it logs.
-import type { Component, Renderer } from "@effect/ui"
-import { HtmlHydrate } from "@effect/ui/html"
+import type { Component, Renderer } from "effect/ui"
+import { HtmlHydrate } from "effect/ui/html"
 import { Effect, Scope } from "effect"
 import { serializeForm } from "tests/fixtures/select.ts"
 

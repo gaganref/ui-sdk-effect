@@ -1,7 +1,7 @@
-import { Subscription, UiSchema } from "@effect/ui"
-import { Html } from "@effect/ui/html"
+import { Subscription, UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { selectAllKey } from "@ui-sdk/core/renderer"
-import { createAsyncOptions } from "@ui-sdk/effect/async-options"
+import { createAsyncOptions } from "@gaganref/ui-sdk-effect/async-options"
 import {
   Combobox,
   comboboxChips,
@@ -9,8 +9,8 @@ import {
   comboboxSelectAll,
   formInputs,
   type ListData,
-} from "@ui-sdk/effect/combobox"
-import { contents } from "@ui-sdk/effect/primitive"
+} from "@gaganref/ui-sdk-effect/combobox"
+import { contents } from "@gaganref/ui-sdk-effect/primitive"
 import { Schema } from "effect"
 import {
   cancelsValue,
