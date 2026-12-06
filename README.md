@@ -79,3 +79,27 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 ## Known limits
 
 - The adapter runs side effects while a view is built. A component's first render creates its UI SDK core instance, and each later render with new props passes them to that instance with `setOptions`. A view is not a pure function of its model.
+- Dialog's `container` option is ignored.
+- A server-rendered Select or Combobox shows the raw value, not the item's label, until it mounts.
+- A server-rendered Toolbar puts the tab stop on the wrong item.
+- Cached pages need `h.keepAlive`, which `effect` 4.2.0 does not have.
+- A Field label's `for` does not reach a Select's trigger, which keeps its own id.
+
+## Testing
+
+- `pnpm test` runs the unit suite in happy-dom and on the server, from `src`.
+- `pnpm test:install` packs the package, installs it in a fresh app outside the repo with strict peers, typechecks every export under NodeNext and bundler resolution, and runs Select, Menu and DatePicker there.
+- `pnpm test:browser` builds the package and runs the fork's Playwright specs in Chromium against `dist`, through the package's `exports` map.
+
+`pnpm typecheck` checks `src` and the type tests, and `pnpm typecheck:e2e` checks the browser fixtures against `dist`.
+
+## Releasing
+
+Bump `version` in `package.json` and merge to `main`. When CI passes, the publish workflow publishes that version to npm with provenance, unless npm already has it, then installs it from npm in a fresh app.
+
+The first publish is manual, and the workflow skips publishing until it exists:
+
+1. `npm login` as the owner of the `@gaganref` scope, then `pnpm install --frozen-lockfile && pnpm test:install && pnpm pack`.
+2. `npm publish gaganref-ui-sdk-effect-<version>.tgz --access public`.
+3. On npmjs.com, in the package's settings, add a trusted publisher: GitHub Actions, owner `gaganref`, repository `ui-sdk-effect`, workflow `ci.yml`, environment `npm`.
+4. In the GitHub repository, create an environment named `npm`.
