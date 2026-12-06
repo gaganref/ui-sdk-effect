@@ -95,11 +95,12 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 
 ## Releasing
 
-Bump `version` in `package.json` and merge to `main`. When CI passes, the publish workflow publishes that version to npm with provenance, unless npm already has it, then installs it from npm in a fresh app.
+Each release: bump `version` in `package.json` and merge to `main`. Once CI passes, the publish workflow publishes it with provenance, unless npm already has it. Never re-run a failed publish from an older commit after a newer version is out: it would move `latest` back. Bump the version instead.
 
-The first publish is manual, and the workflow skips publishing until it exists:
+The first release, in this order:
 
-1. `npm login` as the owner of the `@gaganref` scope, then `pnpm install --frozen-lockfile && pnpm test:install && pnpm pack`.
-2. `npm publish gaganref-ui-sdk-effect-<version>.tgz --access public`.
-3. On npmjs.com, in the package's settings, add a trusted publisher: GitHub Actions, owner `gaganref`, repository `ui-sdk-effect`, workflow `ci.yml`, environment `npm`.
-4. In the GitHub repository, create an environment named `npm`.
+1. In the GitHub repository, create an environment named `npm`. Under Deployment branches and tags, choose Selected branches and tags, and add one branch rule for `main`.
+2. `npm login` as the owner of the `@gaganref` scope, then `pnpm install --frozen-lockfile && pnpm test:install && pnpm pack`.
+3. `npm publish gaganref-ui-sdk-effect-0.1.0-beta.24-fork.1.tgz --access public --tag latest`.
+4. On npmjs.com, add a trusted publisher to the package: GitHub Actions, owner `gaganref`, repository `ui-sdk-effect`, workflow `ci.yml`, environment `npm`. Under Allowed actions, also allow publishing directly with `npm publish`.
+5. Within 2 days, bump to `0.1.0-beta.24-fork.2` and merge to `main`. npm expires a trusted publisher whose first publish hasn't succeeded within 2 days. This release is the first with provenance.
