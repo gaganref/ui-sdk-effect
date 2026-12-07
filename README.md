@@ -72,6 +72,8 @@ This is the Effect UI adapter written in a fork of UI SDK, taken as our own code
 
 The first commit in this repository is that folder, unedited. Later changes from the fork are ported by hand.
 
+Issues are off in this repository, and only collaborators can open pull requests.
+
 ## Credit
 
 The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (vercel-labs/ui). Both are Apache-2.0. See `LICENSE` and `NOTICE`.
@@ -97,7 +99,7 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 
 ## Releasing
 
-Each release: bump `version` in `package.json` and merge to `main`. Once CI passes, the publish workflow publishes it with provenance, unless npm already has it. Never re-run a failed publish from an older commit after a newer version is out: it would move `latest` back. Bump the version instead.
+Each release: open a pull request that bumps `version` in `package.json`, since `main` takes no direct pushes, and merge it. Once CI passes on `main`, the publish workflow publishes it with provenance, unless npm already has it. Never re-run a failed publish from an older commit after a newer version is out: it would move `latest` back. Bump the version instead.
 
 The first release, in this order:
 
@@ -105,4 +107,4 @@ The first release, in this order:
 2. `npm login` as the owner of the `@gaganref` scope, then `pnpm install --frozen-lockfile && pnpm test:install && pnpm pack`.
 3. `npm publish gaganref-ui-sdk-effect-0.1.0-beta.24-fork.1.tgz --access public --tag latest`.
 4. On npmjs.com, add a trusted publisher to the package: GitHub Actions, owner `gaganref`, repository `ui-sdk-effect`, workflow `ci.yml`, environment `npm`. Under Allowed actions, also allow publishing directly with `npm publish`.
-5. Within 2 days, bump to `0.1.0-beta.24-fork.2` and merge to `main`. npm expires a trusted publisher whose first publish hasn't succeeded within 2 days. This release is the first with provenance.
+5. Within 2 days, open a pull request that bumps to `0.1.0-beta.24-fork.2`, and merge it. npm expires a trusted publisher whose first publish hasn't succeeded within 2 days. This release is the first with provenance.
