@@ -101,10 +101,6 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 
 Each release: open a pull request that bumps `version` in `package.json`, since `main` takes no direct pushes, and merge it. Once CI passes on `main`, the publish workflow publishes it with provenance, unless npm already has it. Never re-run a failed publish from an older commit after a newer version is out: it would move `latest` back. Bump the version instead.
 
-The first release, in this order:
+Publishing uses npm trusted publishing, with no token. The trusted publisher on npm is registered for workflow `ci.yml` and environment `npm`, and the `npm` environment only accepts `main`.
 
-1. In the GitHub repository, create an environment named `npm`. Under Deployment branches and tags, choose Selected branches and tags, and add one branch rule for `main`.
-2. `npm login` as the owner of the `@gaganref` scope, then `pnpm install --frozen-lockfile && pnpm test:install && pnpm pack`.
-3. `npm publish gaganref-ui-sdk-effect-0.1.0-beta.24-fork.1.tgz --access public --tag latest`.
-4. On npmjs.com, add a trusted publisher to the package: GitHub Actions, owner `gaganref`, repository `ui-sdk-effect`, workflow `ci.yml`, environment `npm`. Under Allowed actions, also allow publishing directly with `npm publish`.
-5. Within 2 days, open a pull request that bumps to `0.1.0-beta.24-fork.2`, and merge it. npm expires a trusted publisher whose first publish hasn't succeeded within 2 days. This release is the first with provenance.
+`main` requires a pull request and the 11 CI checks, which its ruleset lists by name: `Typecheck, test, build and install` and `Browser specs (1/10)` to `Browser specs (10/10)`. A change to the number of browser shards needs the ruleset updated too.
