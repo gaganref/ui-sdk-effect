@@ -115,16 +115,49 @@ const emittedOpen = Select(h, {
   view: (select) => select.root(h.div),
 })
 
+// A list held in a variable infers the value type as a literal list does,
+// for the callback and for the event.
+declare const fruits: Array<{ value: string; label: string }>
+declare const picked: string | null
+const fromVariable = Select(h, {
+  props: {
+    items: fruits,
+    onValueChange: (value) => exactly<typeof value, string | null>(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+const emittedFromVariable = Select(h, {
+  props: { items: fruits, value: picked },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], string | null>(event.args[0], true)
+    }
+    return undefined
+  },
+  view: (select) => select.root(h.div),
+})
+const severalFromVariable = Select(h, {
+  props: {
+    multiple: true,
+    items: fruits,
+    onValueChange: (value) => exactly<typeof value, string[]>(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+
 export {
   emitted,
   emittedFromItems,
+  emittedFromVariable,
   emittedMultiple,
   emittedOpen,
   fromDefault,
   fromItems,
   fromLiterals,
   fromValue,
+  fromVariable,
   multiple,
   multipleAtRunTime,
   plain,
+  severalFromVariable,
 }
