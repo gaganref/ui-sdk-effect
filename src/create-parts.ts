@@ -460,6 +460,8 @@ type Shown = {
   attrs: Readonly<Record<string, unknown>>
   // Attributes the slot leaves to the part it shares its element with.
   yielded?: ReadonlyArray<string> | undefined
+  // The text the model gives a text field, which Effect UI writes on it.
+  text?: string | undefined
 }
 
 const sameRecord = (
@@ -764,6 +766,33 @@ function guardDisabled(el: HTMLElement) {
   }
 }
 
+// Effect UI keeps what a person typed in a field before the page ran, and
+// reports it once the page has hydrated, one field at a time. A component
+// that hears one report renders the page before the next, since its
+// subscription is direct, and that render writes the model's text over the
+// fields not yet reported, so their report says nothing was typed. This works
+// around that fault in Effect UI: a report that finds a field showing the
+// model's text again, in the task the field bound in, puts back what the
+// field held, for the core to read.
+function keepTyped(el: HTMLElement, given: string | undefined) {
+  const field = el as HTMLInputElement
+  const typed = field.value
+  if (given === undefined || typed === given) {
+    return () => {}
+  }
+  const report = (event: Event) => {
+    if (!event.isTrusted && field.value === given) {
+      field.value = typed
+    }
+  }
+  el.addEventListener("input", report, { once: true })
+  const timer = setTimeout(() => el.removeEventListener("input", report))
+  return () => {
+    clearTimeout(timer)
+    el.removeEventListener("input", report)
+  }
+}
+
 // The server's content of an element the core fills once bound, taken out
 // before hydration matches the element and put back for the core to read.
 const served = new WeakMap<Element, ReadonlyArray<Node>>()
@@ -809,6 +838,8 @@ const BindPart = Mount.makeStream(
         Effect.sync(() => {
           const el = node as HTMLElement
           let current = args.part
+          // Before the core listens, so the core reads what this puts back.
+          const unkeep = keepTyped(el, args.shown.text)
           let unlisten = listen(args.part, el)
           const attrs = keepAttrs(el, args.part, args.shown)
           const unguard = guardDisabled(el)
@@ -845,6 +876,7 @@ const BindPart = Mount.makeStream(
           state.release = () => {
             released = true
             cancelAnimationFrame(waiting)
+            unkeep()
             unlisten()
             unguard()
             attrs.release()
@@ -1877,6 +1909,7 @@ function createParts<
                 shown.props = own
                 shown.yielded = yielded
                 shown.attrs = { ...author, ...attrs }
+                shown.text = value === undefined ? undefined : String(value)
                 if (!content) {
                   const filled = withText(node, attrs)
                   return value === undefined
