@@ -460,6 +460,8 @@ type Shown = {
   attrs: Readonly<Record<string, unknown>>
   // Attributes the slot leaves to the part it shares its element with.
   yielded?: ReadonlyArray<string> | undefined
+  // The text the model gives a text field, which Effect UI writes on it.
+  text?: string | undefined
 }
 
 const sameRecord = (
@@ -809,6 +811,7 @@ const BindPart = Mount.makeStream(
         Effect.sync(() => {
           const el = node as HTMLElement
           let current = args.part
+          awaitReports(el, args.shown.text)
           let unlisten = listen(args.part, el)
           const attrs = keepAttrs(el, args.part, args.shown)
           const unguard = guardDisabled(el)
@@ -989,6 +992,37 @@ const isAction = (spec: PropSpec) => kindOf(spec) === "action"
 
 // What stands in for a callback the consumer didn't pass.
 const none = {}
+
+// Effect UI keeps what a person typed in a field before the page ran, and
+// once the page has hydrated it reports each field with a scripted event,
+// one field at a time. A message sent from inside such an event renders the
+// page first, and that render writes the model's text over the fields not
+// yet reported, whose reports then say nothing was typed. This works around
+// that fault in Effect UI. A text field that binds showing text other than
+// the model's is about to be reported, so until the task's first microtask,
+// which comes after every report, what the instances call is sent a
+// microtask late, once every field has been heard.
+let reporting = false
+function awaitReports(el: HTMLElement, given: string | undefined) {
+  if (
+    reporting ||
+    given === undefined ||
+    (el as HTMLInputElement).value === given
+  ) {
+    return
+  }
+  reporting = true
+  queueMicrotask(() => {
+    reporting = false
+  })
+}
+function sendCalled(core: Core, message: CoreMessage) {
+  if (reporting) {
+    queueMicrotask(() => core.emit?.(message))
+  } else {
+    core.emit?.(message)
+  }
+}
 
 // "tab-icon" is `TabIcon`.
 type Pascal<Name extends string> = Name extends `${infer Head}-${infer Tail}`
@@ -1417,7 +1451,7 @@ function createParts<
       options[key] = core.callbacks[key] ??= (...args: unknown[]) => {
         const result = (core.props?.[key] as Function | undefined)?.(...args)
         if (!(args[1] as { canceled?: boolean } | undefined)?.canceled) {
-          core.emit?.(CoreMessage.Called({ name: eventOf(key), args }))
+          sendCalled(core, CoreMessage.Called({ name: eventOf(key), args }))
         }
         return result
       }
@@ -1484,7 +1518,8 @@ function createParts<
               ? undefined
               : (fn as (...a: unknown[]) => unknown)(...args)
           if (!(args[1] as { canceled?: boolean } | undefined)?.canceled) {
-            core.emit?.(
+            sendCalled(
+              core,
               CoreMessage.Called({
                 name: event,
                 args,
@@ -1877,6 +1912,7 @@ function createParts<
                 shown.props = own
                 shown.yielded = yielded
                 shown.attrs = { ...author, ...attrs }
+                shown.text = value === undefined ? undefined : String(value)
                 if (!content) {
                   const filled = withText(node, attrs)
                   return value === undefined
