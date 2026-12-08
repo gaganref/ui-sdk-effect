@@ -1105,64 +1105,13 @@ type PartsComponent<
         GenericCall<P, Tags, { multiple: true }>
     : GenericCall<P, Tags, unknown>) &
   Component.Headless<
-    PlainOptions<P>,
+    OptionsOf<P>,
     PartsEvents<OptionsOf<P>> | SlotEvents<P>,
     Parts<P, Tags>,
     never,
     never,
     never
   >
-
-// Core declares a list, like a select's `items`, as a mutable array, and only
-// reads it. An Effect UI model's arrays are readonly, so props take a list of
-// either kind. An array that core hands back, like a `defaultValue` a form
-// reset passes to `onValueChange`, stays as core declares it.
-type ReadonlyLists<Options> = Options extends unknown
-  ? {
-      [Key in keyof Options]: Key extends ListKeys<Options>
-        ? Readonly<Options[Key]>
-        : Options[Key]
-    }
-  : never
-// The options that are lists: those whose type is core's `ListData`, which
-// an option typed `any`, like a plain select's `value`, isn't.
-type ListKeys<Options> = Options extends unknown
-  ? {
-      [Key in keyof Options]-?: IsList<NonNullable<Options[Key]>> extends true
-        ? Key
-        : never
-    }[keyof Options]
-  : never
-type IsList<Value> = 0 extends 1 & Value
-  ? false
-  : [Value] extends [ListData<unknown>]
-    ? [ListData<unknown>] extends [Value]
-      ? true
-      : false
-    : false
-
-// The props of the plain call. For a generic primitive its lists stay core's
-// `any[]`, with a property no array has. TypeScript tries every call for a
-// subtype before it tries any for assignability, and item objects with no
-// `keywords` or `disabled`, as a list held in a variable has, are a subtype
-// of `any[]` alone. So the plain call was tried first there, and its `any`
-// reached the callbacks. An array is no subtype of a type with a property it
-// lacks, even an optional one, and is still assignable to it, so the plain
-// call now comes after the generic one and takes what it took.
-type PlainOptions<P extends Primitive> = [GenericOf<P>] extends [never]
-  ? ReadonlyLists<OptionsOf<P>>
-  : AfterGeneric<OptionsOf<P>, ListKeys<UnknownOptions<P>>>
-type AfterGeneric<Options, ListKey> = Options extends unknown
-  ? {
-      [Key in keyof Options]: Key extends ListKey
-        ?
-            | (ReadonlyArray<any> & { readonly [afterGeneric]?: never })
-            | undefined
-        : Options[Key]
-    }
-  : never
-declare const afterGeneric: unique symbol
-type UnknownOptions<P> = Applied<GenericOf<P>, unknown, unknown>["options"]
 
 // A generic primitive's types for parameters `T` and `U`, as React reads them,
 // for the components whose call carries a value type: Select, Slider and Tabs.
@@ -1180,12 +1129,11 @@ type DefaultOf<G extends PrimitiveGeneric, K extends "T" | "U"> = G extends {
 
 // A generic's options of one `multiple` shape, with what `WithOptions` adds.
 // `defaultValue` takes no part in inference, so a literal default leaves the
-// value type wide, as it was before the call was generic. The lists are found
-// with the value type left unknown, since a condition on the type being
-// inferred would stop TypeScript inferring it.
+// value type wide, as it was before the call was generic.
 type GenericOptions<P extends Primitive, A, B, Shape> = WithoutInference<
   ShapeOf<Applied<GenericOf<P>, A, B>["options"], Shape>,
-  ListKeys<ShapeOf<UnknownOptions<P>, Shape>>
+  ListKeys<ShapeOf<Applied<GenericOf<P>, unknown, unknown>["options"], Shape>>,
+  A
 > &
   Omit<
     OptionsOf<P>,
@@ -1198,15 +1146,41 @@ type GenericOptions<P extends Primitive, A, B, Shape> = WithoutInference<
 type ShapeOf<Options, Shape> = unknown extends Shape
   ? Options
   : Extract<Options, Shape>
-type WithoutInference<O, ListKey> = O extends unknown
+type WithoutInference<O, ListKey, T> = O extends unknown
   ? {
       [Key in keyof O as Key extends "defaultValue"
         ? never
-        : Key]: Key extends ListKey ? Readonly<O[Key]> : O[Key]
+        : Key]: Key extends ListKey ? ListOf<O[Key], T> : O[Key]
     } & {
       defaultValue?: NoInfer<O[keyof O & "defaultValue"]>
     }
   : never
+
+// The options that are lists, like a select's `items`: those typed as core's
+// `ListData`. They are found with the value type left unknown, since a
+// condition on the type being inferred would stop TypeScript inferring it.
+type ListKeys<Unknown> = Unknown extends unknown
+  ? {
+      [Key in keyof Unknown]-?: [NonNullable<Unknown[Key]>] extends [
+        ListData<unknown>,
+      ]
+        ? [ListData<unknown>] extends [NonNullable<Unknown[Key]>]
+          ? Key
+          : never
+        : never
+    }[keyof Unknown]
+  : never
+// A list as a generic call takes it. Core declares the array mutable and only
+// reads it, and an Effect UI model's arrays are readonly, so it takes either.
+// It also takes an item written with no optional props. TypeScript tries
+// every call for a subtype before it tries any for assignability, and items
+// held in a variable are a subtype of an item only when they have its
+// optional props too. Without this, such a list fit the plain call's `any[]`
+// first, and its value was `any` in the callbacks.
+type ListOf<List, T> = ReadonlyArray<
+  | (NonNullable<List> & ReadonlyArray<unknown>)[number]
+  | { value: T; label: string }
+>
 
 // The component's call for a generic primitive, one per shape of `multiple`:
 // its options carry the value type, inferred from `items` or `value`, and its

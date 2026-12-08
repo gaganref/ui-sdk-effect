@@ -1,3 +1,5 @@
+import type { View } from "effect/ui"
+
 // The hidden inputs that take part in a form for a list's root, like a
 // select's: one for the value, or one more per value with `multiple`.
 
@@ -12,6 +14,31 @@
  * ```
  * @experimental
  */
+// Parts that return the element they are given, as a component's do: what
+// they return is read from `h`. A component's part is generic in the element
+// it takes, and inferred from such a part its element would be `any`, which
+// then reached the requirements of every view that spread the inputs.
+function formInputs<
+  Textarea extends View.PartTarget<string>,
+  Input extends View.PartTarget<string>,
+>(
+  h: {
+    readonly textarea: Textarea
+    readonly input: { key(key: string): Input }
+  },
+  parts: {
+    readonly state: { readonly multiple: boolean }
+    readonly api: object
+    formInput(
+      element: NoInfer<Textarea>
+    ): ReturnType<NoInfer<Textarea>["attr"]>
+    valueInput(
+      element: NoInfer<Input>,
+      props: { readonly id: string; readonly value: string }
+    ): ReturnType<NoInfer<Input>["attr"]>
+  }
+): Array<ReturnType<Textarea["attr"]> | ReturnType<Input["attr"]>>
+// Parts that return anything else, like ones that draw an element around.
 function formInputs<Textarea, Input, FormInput, ValueInput>(
   h: {
     readonly textarea: Textarea
@@ -20,13 +47,28 @@ function formInputs<Textarea, Input, FormInput, ValueInput>(
   parts: {
     readonly state: { readonly multiple: boolean }
     readonly api: object
-    formInput(element: NoInfer<Textarea>): FormInput
+    formInput(element: Textarea): FormInput
     valueInput(
-      element: NoInfer<Input>,
+      element: Input,
       props: { readonly id: string; readonly value: string }
     ): ValueInput
   }
-): Array<Built<FormInput, Textarea> | Built<ValueInput, Input>> {
+): Array<FormInput | ValueInput>
+function formInputs<Textarea, Input, FormInput, ValueInput>(
+  h: {
+    readonly textarea: Textarea
+    readonly input: { key(key: string): Input }
+  },
+  parts: {
+    readonly state: { readonly multiple: boolean }
+    readonly api: object
+    formInput(element: Textarea): FormInput
+    valueInput(
+      element: Input,
+      props: { readonly id: string; readonly value: string }
+    ): ValueInput
+  }
+) {
   const values = parts.state.multiple
     ? (
         parts.api as { internal: { serialized: () => readonly string[] } }
@@ -37,17 +79,7 @@ function formInputs<Textarea, Input, FormInput, ValueInput>(
     ...values.map((key) =>
       parts.valueInput(h.input.key(key), { id: key, value: key })
     ),
-  ] as Array<Built<FormInput, Textarea> | Built<ValueInput, Input>>
+  ]
 }
-
-// What a part returned. A component's part is generic in the element it
-// takes, and TypeScript infers what such a part returns as `any`, which would
-// reach the requirements of every view that spread the inputs. So for `any`
-// this is what the element's own builder returns, which is what the part does.
-type Built<Returned, Element> = 0 extends 1 & Returned
-  ? Element extends { readonly attr: (...args: any) => infer Same }
-    ? Same
-    : Returned
-  : Returned
 
 export { formInputs }
