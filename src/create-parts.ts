@@ -765,7 +765,9 @@ function guardDisabled(el: HTMLElement) {
   const root = el.getRootNode()
   const unguards = [
     view && guardAt(view),
-    "host" in root && guardAt(root as ShadowRoot),
+    // A fragment with a host is a shadow root. An element that isn't in a
+    // page yet has its topmost ancestor as its root, and a link has a `host`.
+    root.nodeType === 11 && "host" in root && guardAt(root as ShadowRoot),
   ]
   return () => {
     const left = bound.get(el)! - 1

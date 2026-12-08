@@ -88,6 +88,7 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 - A Field label's `for` does not reach a Select's trigger written as `select.trigger(field.control(...))`. Write `field.control(select.trigger(...))` instead.
 - A range Slider in a Field is not named by the Field's label on the server.
 - TokenInput does not detach an author's mount that a render drops.
+- A disabled part still takes clicks in an app mounted straight on a shadow root, as `BrowserHost.defineElement` does with `shadow`. Mount it on an element inside the shadow root.
 
 ## Testing
 
