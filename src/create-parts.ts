@@ -1149,7 +1149,8 @@ type WithoutInference<O> = O extends unknown
   : never
 
 // The component's call for a generic primitive, one per shape of `multiple`:
-// its options carry the value type, inferred from `items` or `value`. Props
+// its options carry the value type, inferred from `items` or `value`, and its
+// events carry it too, so `ValueChange` has what `onValueChange` gets. Props
 // that fit no shape, like a `multiple` known only at run time, take the plain
 // call. `props` is required here, since TypeScript infers nothing through an
 // optional one that holds a union; a call without props takes the plain call.
@@ -1167,7 +1168,8 @@ type GenericCall<
   h: View.HelperBase<Msg, unknown>,
   options: View.Child.Options<
     {},
-    PartsEvents<OptionsOf<P>> | SlotEvents<P>,
+    | PartsEvents<GenericOptions<P, NoInfer<A>, NoInfer<B>, Shape>>
+    | SlotEvents<P>,
     NoInfer<Msg>
   > & {
     readonly props: GenericOptions<P, A, B, Shape>
