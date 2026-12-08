@@ -2,8 +2,8 @@
 // markup, stays and reaches the model once the page hydrates.
 import { UiSchema } from "effect/ui"
 import { Html, HtmlHydrate, HtmlServer } from "effect/ui/html"
-import { Effect, Schema } from "effect"
-import { expect, it } from "vitest"
+import { Effect, Layer, Schema } from "effect"
+import { describe, expect, it } from "vitest"
 import { Input } from "../src/input"
 import { tick } from "./helpers"
 
@@ -34,9 +34,19 @@ const App = Html.component({
     ),
 })
 
+// How an app hydrates: as an effect the caller runs, or as a launched Layer.
+const ways = {
+  "as an effect": HtmlHydrate.hydrateEffect,
+  "as a launched Layer": (...args: Parameters<typeof HtmlHydrate.hydrate>) =>
+    Effect.forkScoped(Layer.launch(HtmlHydrate.hydrate(...args))),
+}
+
 // Renders the app as a server would, types `typed` into the markup, then
 // hydrates it. Gives what each input shows and what the model holds.
-const hydratedAfterTyping = (typed: ReadonlyArray<string>) =>
+const hydratedAfterTyping = (
+  typed: ReadonlyArray<string>,
+  hydrate: (typeof ways)[keyof typeof ways]
+) =>
   Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
@@ -53,7 +63,7 @@ const hydratedAfterTyping = (typed: ReadonlyArray<string>) =>
         for (const name of typed) {
           field(name).value = name
         }
-        yield* HtmlHydrate.hydrateEffect(App, {}, container, rendered.state)
+        yield* hydrate(App, {}, container, rendered.state)
         yield* tick
         return {
           shown: Object.fromEntries(
@@ -65,14 +75,16 @@ const hydratedAfterTyping = (typed: ReadonlyArray<string>) =>
     )
   )
 
-it.each([
-  [["one", "two", "three", "four"]],
-  [["one", "three", "four"]],
-  [["three", "four"]],
-  [["two"]],
-])("text typed into %j before hydration stays", async (typed) => {
-  const text = Object.fromEntries(typed.map((name) => [name, name]))
-  const { shown, model } = await hydratedAfterTyping(typed)
-  expect(model).toEqual(text)
-  expect(shown).toEqual({ one: "", two: "", three: "", four: "", ...text })
+describe.each(Object.entries(ways))("hydrated %s", (_name, hydrate) => {
+  it.each([
+    [["one", "two", "three", "four"]],
+    [["one", "three", "four"]],
+    [["three", "four"]],
+    [["two"]],
+  ])("text typed into %j before hydration stays", async (typed) => {
+    const text = Object.fromEntries(typed.map((name) => [name, name]))
+    const { shown, model } = await hydratedAfterTyping(typed, hydrate)
+    expect(model).toEqual(text)
+    expect(shown).toEqual({ one: "", two: "", three: "", four: "", ...text })
+  })
 })
