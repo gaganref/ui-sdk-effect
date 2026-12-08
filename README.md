@@ -88,6 +88,8 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 - A Field label's `for` does not reach a Select's trigger written as `select.trigger(field.control(...))`. Write `field.control(select.trigger(...))` instead.
 - A range Slider in a Field is not named by the Field's label on the server.
 - TokenInput does not detach an author's mount that a render drops.
+- A Select takes a readonly array as `items`, and core hands the same array back through `select.stateOf("content").items`, typed as writable. Never write to it.
+- Combobox and Listbox still want a mutable array for `items`.
 
 ## Testing
 
