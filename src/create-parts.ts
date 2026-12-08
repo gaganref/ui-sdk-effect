@@ -723,8 +723,11 @@ function listen(part: Part, el: HTMLElement) {
 // at the window first, as it never reaches onClick in the other frameworks.
 // A part in a shadow root is guarded at that root too, since at the window a
 // click from inside a shadow root has the root's host as its target.
+// Enter and Space are refused too: on an element that isn't a button, a
+// popup's trigger presses itself on those keys, with no click.
 const bound = new WeakMap<Element, number>()
 const ownControl = "a[href], button, input, select, textarea, [tabindex]"
+const guarded = ["click", "keydown"]
 const guards = new WeakMap<
   Window | ShadowRoot,
   { count: number; listener: EventListener }
@@ -733,6 +736,10 @@ function guardAt(top: Window | ShadowRoot) {
   let guard = guards.get(top)
   if (!guard) {
     const listener = (event: Event) => {
+      const key = (event as KeyboardEvent).key
+      if (event.type === "keydown" && key !== "Enter" && key !== " ") {
+        return
+      }
       // Only the part clicked refuses it: a disabled group still lets the
       // author's own buttons and links inside it work.
       // A scripted click can have a target that isn't an element, like the
@@ -755,14 +762,18 @@ function guardAt(top: Window | ShadowRoot) {
       }
     }
     guards.set(top, (guard = { count: 0, listener }))
-    top.addEventListener("click", listener, true)
+    for (const type of guarded) {
+      top.addEventListener(type, listener, true)
+    }
   }
   const held = guard
   held.count++
   return () => {
     if (--held.count === 0) {
       guards.delete(top)
-      top.removeEventListener("click", held.listener, true)
+      for (const type of guarded) {
+        top.removeEventListener(type, held.listener, true)
+      }
     }
   }
 }
