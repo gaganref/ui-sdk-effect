@@ -12,7 +12,7 @@ import { tick } from "./helpers"
 const Message = UiSchema.TaggedEnum({ Pressed: {} })
 
 // A submit button the author marks as refusing presses, as a pending button
-// is, and the author's own button beside it.
+// is, a refusing part that isn't a control, and the author's own button.
 const App = Html.component({
   name: "App",
   model: Schema.Number,
@@ -33,6 +33,15 @@ const App = Html.component({
             .on("click", () => Message.Pressed())
             .children(h.span.class("label").children("Save")),
       }),
+      Button(h, {
+        key: "host",
+        view: (button) =>
+          button
+            .root(h.div)
+            .class("refusing-host")
+            .attr("aria-disabled", "true")
+            .on("click", () => Message.Pressed()),
+      }),
       h.button
         .attr("type", "button")
         .class("own")
@@ -41,11 +50,13 @@ const App = Html.component({
     ),
 })
 
-// Mounts the app in a container the test places, clicks `selector`, and
+type Place = (container: HTMLElement) => () => void
+
+// Mounts the app in a container the test places, lets `act` click in it, and
 // says what the click did.
-const clickIn = (
-  place: (container: HTMLElement) => () => void,
-  selector: string
+const clicked = (
+  place: Place,
+  act: (container: HTMLElement, click: (target: Element) => void) => void
 ) =>
   Effect.runPromise(
     Effect.scoped(
@@ -67,7 +78,7 @@ const clickIn = (
           cancelable: true,
           composed: true,
         })
-        container.querySelector<HTMLElement>(selector)!.dispatchEvent(event)
+        act(container, (target) => target.dispatchEvent(event))
         yield* tick
         return {
           refused: event.defaultPrevented,
@@ -78,15 +89,27 @@ const clickIn = (
     )
   )
 
-const inDocument = (container: HTMLElement) => {
+const clickIn = (place: Place, selector: string) =>
+  clicked(place, (container, click) =>
+    click(container.querySelector(selector)!)
+  )
+
+const inDocument: Place = (container) => {
   document.body.append(container)
   return () => container.remove()
 }
-const inShadowRoot = (mode: ShadowRootMode) => (container: HTMLElement) => {
-  const host = document.body.appendChild(document.createElement("div"))
-  host.attachShadow({ mode }).append(container)
-  return () => host.remove()
-}
+const inShadowRoot =
+  (mode: ShadowRootMode): Place =>
+  (container) => {
+    const host = document.body.appendChild(document.createElement("div"))
+    host.attachShadow({ mode }).append(container)
+    return () => {
+      host.remove()
+      container.remove()
+    }
+  }
+
+const nothing = { refused: true, presses: "0", submits: 0 }
 
 describe.each([
   ["a document", inDocument],
@@ -94,19 +117,23 @@ describe.each([
   ["a closed shadow root", inShadowRoot("closed")],
 ])("in %s", (_name, place) => {
   it("a part that refuses presses takes no click and submits nothing", async () => {
-    expect(await clickIn(place, ".refusing")).toEqual({
-      refused: true,
-      presses: "0",
-      submits: 0,
-    })
+    expect(await clickIn(place, ".refusing")).toEqual(nothing)
   })
 
   it("a click on what is inside that part does nothing either", async () => {
-    expect(await clickIn(place, ".refusing .label")).toEqual({
-      refused: true,
-      presses: "0",
-      submits: 0,
-    })
+    expect(await clickIn(place, ".refusing .label")).toEqual(nothing)
+  })
+
+  it("a click inside that part's own shadow root does nothing either", async () => {
+    expect(
+      await clicked(place, (container, click) => {
+        const inner = container
+          .querySelector(".refusing-host")!
+          .attachShadow({ mode: "open" })
+          .appendChild(document.createElement("button"))
+        click(inner)
+      })
+    ).toEqual(nothing)
   })
 
   it("the author's own button beside it still works", async () => {
@@ -116,4 +143,13 @@ describe.each([
       submits: 0,
     })
   })
+})
+
+it("a part moved from a shadow root into the document still refuses", async () => {
+  expect(
+    await clicked(inShadowRoot("open"), (container, click) => {
+      document.body.append(container)
+      click(container.querySelector(".refusing")!)
+    })
+  ).toEqual(nothing)
 })
