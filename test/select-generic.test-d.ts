@@ -109,6 +109,30 @@ const emittedBeyondItems = Select(h, {
   },
   view: (select) => select.root(h.div),
 })
+// An empty list still says a list is given: the event is the callback's.
+declare const picked: string | null
+const emittedFromEmpty = Select(h, {
+  props: { items: [], value: picked },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], string | null>(event.args[0], true)
+    }
+    return undefined
+  },
+  view: (select) => select.root(h.div),
+})
+// A wrapper generic in the value type keeps it.
+const wrapper = <Value extends string, Message>(
+  hh: Html.H<Message>,
+  items: ReadonlyArray<{ readonly value: Value; readonly label: string }>,
+  chose: (value: Value | null) => Message
+) =>
+  Select(hh, {
+    props: { items },
+    onEmit: (event) =>
+      event._tag === "ValueChange" ? chose(event.args[0]) : undefined,
+    view: (select) => select.root(hh.div),
+  })
 // The other events keep their arguments.
 const emittedOpen = Select(h, {
   props: { items: [{ value: 1, label: "One" }] },
@@ -185,6 +209,7 @@ const fromReadonlyInside = Select(h, {
 
 export {
   emittedBeyondItems,
+  emittedFromEmpty,
   emittedFromItems,
   emittedFromParts,
   emittedOpen,
@@ -201,4 +226,5 @@ export {
   multiple,
   multipleAtRunTime,
   plain,
+  wrapper,
 }
