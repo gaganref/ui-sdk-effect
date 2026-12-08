@@ -4,7 +4,6 @@ import type {
   Attrs,
   Feature,
   ListData,
-  ListItem,
   OptionsOf,
   Part,
   Primitive,
@@ -1142,22 +1141,27 @@ type IsList<Value> = 0 extends 1 & Value
       : false
     : false
 
-// The props of the plain call. For a generic primitive its lists hold items
-// of any value type, with any props of the author's beside core's, where
-// core's plain options say `any[]`. TypeScript tries every call for a subtype
-// before it tries any for assignability, and item objects with no `keywords`
-// or `disabled`, as a list held in a variable has, are a subtype of `any[]`
-// alone. So the plain call was tried first there, and its `any` reached the
-// callbacks even where the generic call then took the props.
+// The props of the plain call. For a generic primitive its lists stay core's
+// `any[]`, with a property no array has. TypeScript tries every call for a
+// subtype before it tries any for assignability, and item objects with no
+// `keywords` or `disabled`, as a list held in a variable has, are a subtype
+// of `any[]` alone. So the plain call was tried first there, and its `any`
+// reached the callbacks. An array is no subtype of a type with a property it
+// lacks, even an optional one, and is still assignable to it, so the plain
+// call now comes after the generic one and takes what it took.
 type PlainOptions<P extends Primitive> = [GenericOf<P>] extends [never]
   ? ReadonlyLists<OptionsOf<P>>
-  : Omit<OptionsOf<P>, ListKeys<UnknownOptions<P>>> & {
-      readonly [Key in keyof OptionsOf<P> &
-        ListKeys<UnknownOptions<P>>]?: ReadonlyArray<
-        | ListData<unknown>[number]
-        | (ListItem<unknown> & { readonly [prop: string]: unknown })
-      >
+  : AfterGeneric<OptionsOf<P>, ListKeys<UnknownOptions<P>>>
+type AfterGeneric<Options, ListKey> = Options extends unknown
+  ? {
+      [Key in keyof Options]: Key extends ListKey
+        ?
+            | (ReadonlyArray<any> & { readonly [afterGeneric]?: never })
+            | undefined
+        : Options[Key]
     }
+  : never
+declare const afterGeneric: unique symbol
 type UnknownOptions<P> = Applied<GenericOf<P>, unknown, unknown>["options"]
 
 // A generic primitive's types for parameters `T` and `U`, as React reads them,
