@@ -73,9 +73,6 @@ class Core {
   // What `lazy` built, by its first argument, and what a build records.
   lazies = new Map<unknown, Lazy>()
   recording: Recording | undefined = undefined
-  // The instance came from a server's render, and the task it started in the
-  // page in hasn't ended, so the page may still be reporting what was typed.
-  served = false
 }
 
 // What a `lazy` build used: each part with its watch as it was, the places
@@ -423,7 +420,7 @@ const CoreSlot = Schema.Null.pipe(
       identifier: "UiSdk.Core",
     }),
     SchemaTransformation.transform({
-      decode: () => Object.assign(new Core(), { served: true }),
+      decode: () => new Core(),
       encode: () => null,
     })
   )
@@ -463,6 +460,8 @@ type Shown = {
   attrs: Readonly<Record<string, unknown>>
   // Attributes the slot leaves to the part it shares its element with.
   yielded?: ReadonlyArray<string> | undefined
+  // The text the model gives a text field, which Effect UI writes on it.
+  text?: string | undefined
 }
 
 const sameRecord = (
@@ -812,6 +811,7 @@ const BindPart = Mount.makeStream(
         Effect.sync(() => {
           const el = node as HTMLElement
           let current = args.part
+          awaitReports(el, args.shown.text)
           let unlisten = listen(args.part, el)
           const attrs = keepAttrs(el, args.part, args.shown)
           const unguard = guardDisabled(el)
@@ -993,28 +993,35 @@ const isAction = (spec: PropSpec) => kindOf(spec) === "action"
 // What stands in for a callback the consumer didn't pass.
 const none = {}
 
-// Sends that the instance called an option. Effect UI keeps what a person
-// typed or checked before the page ran, and once the page has hydrated it
-// reports each field with a scripted event, one field at a time. Sent from
-// inside such an event, a message renders the page first, since the
-// subscription is direct, and that render writes the model's values over the
-// fields not yet reported, whose reports then say nothing changed. This works
-// around that fault in Effect UI: while a served instance starts, what a
-// scripted event calls is sent once every field has been heard, unless the
-// consumer changed the value meanwhile.
-function sendCalled(core: Core, message: CoreMessage, details: unknown) {
-  const scripted =
-    (details as { event?: Event } | undefined)?.event?.isTrusted === false
-  if (!core.served || !scripted) {
-    core.emit?.(message)
+// Effect UI keeps what a person typed in a field before the page ran, and
+// once the page has hydrated it reports each field with a scripted event,
+// one field at a time. A message sent from inside such an event renders the
+// page first, and that render writes the model's text over the fields not
+// yet reported, whose reports then say nothing was typed. This works around
+// that fault in Effect UI. A text field that binds showing text other than
+// the model's is about to be reported, so until the task's first microtask,
+// which comes after every report, what the instances call is sent a
+// microtask late, once every field has been heard.
+let reporting = false
+function awaitReports(el: HTMLElement, given: string | undefined) {
+  if (
+    reporting ||
+    given === undefined ||
+    (el as HTMLInputElement).value === given
+  ) {
     return
   }
-  const given = core.props?.value
+  reporting = true
   queueMicrotask(() => {
-    if (core.props?.value === given) {
-      core.emit?.(message)
-    }
+    reporting = false
   })
+}
+function sendCalled(core: Core, message: CoreMessage) {
+  if (reporting) {
+    queueMicrotask(() => core.emit?.(message))
+  } else {
+    core.emit?.(message)
+  }
 }
 
 // "tab-icon" is `TabIcon`.
@@ -1444,11 +1451,7 @@ function createParts<
       options[key] = core.callbacks[key] ??= (...args: unknown[]) => {
         const result = (core.props?.[key] as Function | undefined)?.(...args)
         if (!(args[1] as { canceled?: boolean } | undefined)?.canceled) {
-          sendCalled(
-            core,
-            CoreMessage.Called({ name: eventOf(key), args }),
-            args[1]
-          )
+          sendCalled(core, CoreMessage.Called({ name: eventOf(key), args }))
         }
         return result
       }
@@ -1515,7 +1518,8 @@ function createParts<
               ? undefined
               : (fn as (...a: unknown[]) => unknown)(...args)
           if (!(args[1] as { canceled?: boolean } | undefined)?.canceled) {
-            core.emit?.(
+            sendCalled(
+              core,
               CoreMessage.Called({
                 name: event,
                 args,
@@ -1623,11 +1627,6 @@ function createParts<
             return () => {}
           }
           core.emit = (message) => emit(message)
-          if (core.served) {
-            setTimeout(() => {
-              core.served = false
-            })
-          }
           // What reaches outside the instance, like its controller, starts
           // once it runs in a page, since a server never stops it.
           keep(instance)
@@ -1913,6 +1912,7 @@ function createParts<
                 shown.props = own
                 shown.yielded = yielded
                 shown.attrs = { ...author, ...attrs }
+                shown.text = value === undefined ? undefined : String(value)
                 if (!content) {
                   const filled = withText(node, attrs)
                   return value === undefined
