@@ -723,8 +723,14 @@ function listen(part: Part, el: HTMLElement) {
 // at the window first, as it never reaches onClick in the other frameworks.
 // A part in a shadow root is guarded at that root too, since at the window a
 // click from inside a shadow root has the root's host as its target.
-// Enter and Space are refused too: on an element that isn't a button, a
-// popup's trigger presses itself on those keys, with no click.
+// Enter and Space are refused in one case only: on a popup's trigger that
+// another part on its element disables, like a pending Button that opens a
+// Dialog. On an element that isn't a button such a trigger presses itself on
+// those keys, with no click, and looks only at its own `disabled`. The key is
+// only marked handled, which core's handlers skip, so the author's own
+// listeners still hear it. Every other key on a disabled part, and these
+// keys with a modifier, are the part's, the author's or the browser's: a
+// menu's typeahead, a space typed in a field, a shortcut.
 const bound = new WeakMap<Element, number>()
 const ownControl = "a[href], button, input, select, textarea, [tabindex]"
 const guarded = ["click", "keydown"]
@@ -736,15 +742,30 @@ function guardAt(top: Window | ShadowRoot) {
   let guard = guards.get(top)
   if (!guard) {
     const listener = (event: Event) => {
-      const key = (event as KeyboardEvent).key
-      if (event.type === "keydown" && key !== "Enter" && key !== " ") {
-        return
-      }
       // Only the part clicked refuses it: a disabled group still lets the
       // author's own buttons and links inside it work.
       // A scripted click can have a target that isn't an element, like the
       // shadow root itself.
       let node = event.target as Element | null
+      if (event.type === "keydown") {
+        const key = event as KeyboardEvent
+        if (
+          (key.key !== "Enter" && key.key !== " ") ||
+          key.ctrlKey ||
+          key.metaKey ||
+          key.altKey ||
+          key.shiftKey ||
+          node?.nodeType !== 1 ||
+          event.composedPath()[0] !== node ||
+          (bound.get(node) ?? 0) < 2 ||
+          !node.hasAttribute("aria-haspopup") ||
+          node.getAttribute("aria-disabled") !== "true"
+        ) {
+          return
+        }
+        event.preventDefault()
+        return
+      }
       while (
         node?.nodeType === 1 &&
         !bound.has(node) &&
