@@ -1101,9 +1101,10 @@ type PartsComponent<
 > = ([GenericOf<P>] extends [never]
   ? unknown
   : "multiple" extends keyof GenericOf<P>["options"]
-    ? GenericCall<P, Tags, { multiple?: false }> &
-        GenericCall<P, Tags, { multiple: true }>
-    : GenericCall<P, Tags, unknown>) &
+    ? ListedCalls<P, Tags> &
+        GenericCall<P, Tags, { multiple?: false }, false> &
+        GenericCall<P, Tags, { multiple: true }, false>
+    : GenericCall<P, Tags, unknown, false>) &
   Component.Headless<
     OptionsOf<P>,
     PartsEvents<OptionsOf<P>> | SlotEvents<P>,
@@ -1178,20 +1179,18 @@ type IsList<Value> = [Value] extends [ListData<unknown>]
 type ListOf<List> = ReadonlyArray<
   (NonNullable<List> & ReadonlyArray<unknown>)[number]
 >
-// The lists again, typed by a parameter that only a list infers. It says
-// whether the call gave a list, which the events ask.
-type Listed<P extends Primitive, L, Shape> = {
-  readonly [Key in ListKeys<
-    ShapeOf<Applied<GenericOf<P>, unknown, unknown>["options"], Shape>
-  >]?: ReadonlyArray<ListData<L>[number]>
-}
-// A generic call's events. With a list, they are typed as its callbacks are,
-// so `ValueChange` has what `onValueChange` gets. With none, nothing says
-// what the parts the view draws will carry, and the events are the plain
-// call's.
-type GenericEvents<P extends Primitive, A, B, L, Shape> = 0 extends 1 & L
-  ? PartsEvents<OptionsOf<P>>
-  : PartsEvents<GenericOptions<P, A, B, Shape>>
+// The generic calls that give `items`, tried before the ones that don't. A
+// call that gives its list knows what its items carry, so its events are
+// typed as its callbacks are, and `ValueChange` has what `onValueChange`
+// gets. With no list, nothing says what the items the view draws will carry,
+// and the events stay the plain call's.
+type ListedCalls<
+  P extends Primitive,
+  Tags extends { [S in SlotName<P>]?: string },
+> = "items" extends ListKeys<Applied<GenericOf<P>, unknown, unknown>["options"]>
+  ? GenericCall<P, Tags, { multiple?: false }, true> &
+      GenericCall<P, Tags, { multiple: true }, true>
+  : unknown
 
 // The component's call for a generic primitive, one per shape of `multiple`:
 // its options carry the value type, inferred from `items` or `value`. Props
@@ -1202,22 +1201,29 @@ type GenericCall<
   P extends Primitive,
   Tags extends { [S in SlotName<P>]?: string },
   Shape,
+  Listed extends boolean,
 > = <
   A extends GenericOf<P>["T"] = DefaultOf<GenericOf<P>, "T">,
   B extends GenericOf<P>["U"] = DefaultOf<GenericOf<P>, "U">,
   Msg = never,
   RV = never,
   RF = never,
-  L = any,
 >(
   h: View.HelperBase<Msg, unknown>,
   options: View.Child.Options<
     {},
-    | GenericEvents<P, NoInfer<A>, NoInfer<B>, NoInfer<L>, Shape>
+    | PartsEvents<
+        Listed extends true
+          ? GenericOptions<P, NoInfer<A>, NoInfer<B>, Shape>
+          : OptionsOf<P>
+      >
     | SlotEvents<P>,
     NoInfer<Msg>
   > & {
-    readonly props: GenericOptions<P, A, B, Shape> & Listed<P, L, Shape>
+    readonly props: GenericOptions<P, A, B, Shape> &
+      (Listed extends true
+        ? { readonly items: ReadonlyArray<unknown> }
+        : unknown)
     readonly fallback?:
       | ((
           result: AsyncResult.Failure<never, unknown>
