@@ -723,8 +723,17 @@ function listen(part: Part, el: HTMLElement) {
 // at the window first, as it never reaches onClick in the other frameworks.
 // A part in a shadow root is guarded at that root too, since at the window a
 // click from inside a shadow root has the root's host as its target.
+// Enter and Space are refused in one case only: on a popup's trigger that
+// another part on its element disables, like a pending Button that opens a
+// Dialog. On an element that isn't a button such a trigger presses itself on
+// those keys, with no click, and looks only at its own `disabled`. The key is
+// only marked handled, which core's handlers skip, so the author's own
+// listeners still hear it. Every other key on a disabled part, and these
+// keys with a modifier, are the part's, the author's or the browser's: a
+// menu's typeahead, a space typed in a field, a shortcut.
 const bound = new WeakMap<Element, number>()
 const ownControl = "a[href], button, input, select, textarea, [tabindex]"
+const guarded = ["click", "keydown"]
 const guards = new WeakMap<
   Window | ShadowRoot,
   { count: number; listener: EventListener }
@@ -738,6 +747,24 @@ function guardAt(top: Window | ShadowRoot) {
       // A scripted click can have a target that isn't an element, like the
       // shadow root itself.
       let node = event.target as Element | null
+      if (event.type === "keydown") {
+        const key = event as KeyboardEvent
+        if (
+          (key.key !== "Enter" && key.key !== " ") ||
+          key.ctrlKey ||
+          key.metaKey ||
+          key.altKey ||
+          key.shiftKey ||
+          node?.nodeType !== 1 ||
+          event.composedPath()[0] !== node ||
+          node.getAttribute("aria-disabled") !== "true" ||
+          !triggerDisabledByAnother(node as HTMLElement)
+        ) {
+          return
+        }
+        event.preventDefault()
+        return
+      }
       while (
         node?.nodeType === 1 &&
         !bound.has(node) &&
@@ -755,14 +782,18 @@ function guardAt(top: Window | ShadowRoot) {
       }
     }
     guards.set(top, (guard = { count: 0, listener }))
-    top.addEventListener("click", listener, true)
+    for (const type of guarded) {
+      top.addEventListener(type, listener, true)
+    }
   }
   const held = guard
   held.count++
   return () => {
     if (--held.count === 0) {
       guards.delete(top)
-      top.removeEventListener("click", held.listener, true)
+      for (const type of guarded) {
+        top.removeEventListener(type, held.listener, true)
+      }
     }
   }
 }
@@ -811,17 +842,39 @@ function keepServed(id: string | undefined) {
 // reversed in place, rebind one at a time, so one lets go of its old part
 // only while that part is still its own.
 const boundTo = new WeakMap<Part, HTMLElement>()
+// The parts each element holds, for the guard's question below.
+const partsOn = new WeakMap<HTMLElement, Set<Part>>()
 
 function bindTo(part: Part, el: HTMLElement) {
   boundTo.set(part, el)
+  let parts = partsOn.get(el)
+  if (!parts) {
+    partsOn.set(el, (parts = new Set()))
+  }
+  parts.add(part)
   ref(part, host)(el)
 }
 
 function unbindFrom(part: Part, el: HTMLElement) {
   if (boundTo.get(part) === el) {
     boundTo.delete(part)
+    partsOn.get(el)?.delete(part)
     ref(part, host)(null)
   }
+}
+
+// Whether a popup's trigger on the element is disabled by another part on
+// it and not by its own props: then core still presses it on a key.
+function triggerDisabledByAnother(el: HTMLElement) {
+  return [...(partsOn.get(el) ?? [])].some((part) => {
+    const own = partAttrs(part, part.props) as Record<string, unknown>
+    const popup = own["aria-haspopup"]
+    return (
+      popup !== undefined &&
+      popup !== "false" &&
+      own["aria-disabled"] !== "true"
+    )
+  })
 }
 
 const BindPart = Mount.makeStream(
