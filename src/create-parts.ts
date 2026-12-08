@@ -1132,8 +1132,7 @@ type DefaultOf<G extends PrimitiveGeneric, K extends "T" | "U"> = G extends {
 // value type wide, as it was before the call was generic.
 type GenericOptions<P extends Primitive, A, B, Shape> = WithoutInference<
   ShapeOf<Applied<GenericOf<P>, A, B>["options"], Shape>,
-  ListKeys<ShapeOf<Applied<GenericOf<P>, unknown, unknown>["options"], Shape>>,
-  A
+  ListKeys<ShapeOf<Applied<GenericOf<P>, unknown, unknown>["options"], Shape>>
 > &
   Omit<
     OptionsOf<P>,
@@ -1146,11 +1145,11 @@ type GenericOptions<P extends Primitive, A, B, Shape> = WithoutInference<
 type ShapeOf<Options, Shape> = unknown extends Shape
   ? Options
   : Extract<Options, Shape>
-type WithoutInference<O, ListKey, T> = O extends unknown
+type WithoutInference<O, ListKey> = O extends unknown
   ? {
       [Key in keyof O as Key extends "defaultValue"
         ? never
-        : Key]: Key extends ListKey ? ListOf<O[Key], T> : O[Key]
+        : Key]: Key extends ListKey ? ListOf<O[Key]> : O[Key]
     } & {
       defaultValue?: NoInfer<O[keyof O & "defaultValue"]>
     }
@@ -1172,19 +1171,25 @@ type ListKeys<Unknown> = Unknown extends unknown
   : never
 // A list as a generic call takes it. Core declares the array mutable and only
 // reads it, and an Effect UI model's arrays are readonly, so it takes either.
-// It also takes an item written with no optional props. TypeScript tries
-// every call for a subtype before it tries any for assignability, and items
-// held in a variable are a subtype of an item only when they have its
-// optional props too. Without this, such a list fit the plain call's `any[]`
-// first, and its value was `any` in the callbacks.
-type ListOf<List, T> = ReadonlyArray<
-  | (NonNullable<List> & ReadonlyArray<unknown>)[number]
-  | { value: T; label: string }
+type ListOf<List> = ReadonlyArray<
+  (NonNullable<List> & ReadonlyArray<unknown>)[number]
 >
+// The lists again, typed by their own parameter, which only a list infers.
+// The events read it: a call that gives a list knows what its items carry.
+type Listed<P extends Primitive, L, Shape> = {
+  readonly [Key in ListKeys<
+    ShapeOf<Applied<GenericOf<P>, unknown, unknown>["options"], Shape>
+  >]?: ReadonlyArray<ListData<L>[number]>
+}
+// A generic call's events. With a list, they carry its items' value type, so
+// `ValueChange` has what `onValueChange` gets. With none, nothing says what
+// the parts the view draws will carry, and the events are the plain call's.
+type GenericEvents<P extends Primitive, L, B, Shape> = 0 extends 1 & L
+  ? PartsEvents<OptionsOf<P>>
+  : PartsEvents<GenericOptions<P, L, B, Shape>>
 
 // The component's call for a generic primitive, one per shape of `multiple`:
-// its options carry the value type, inferred from `items` or `value`, and its
-// events carry it too, so `ValueChange` has what `onValueChange` gets. Props
+// its options carry the value type, inferred from `items` or `value`. Props
 // that fit no shape, like a `multiple` known only at run time, take the plain
 // call. `props` is required here, since TypeScript infers nothing through an
 // optional one that holds a union; a call without props takes the plain call.
@@ -1198,15 +1203,15 @@ type GenericCall<
   Msg = never,
   RV = never,
   RF = never,
+  L = any,
 >(
   h: View.HelperBase<Msg, unknown>,
   options: View.Child.Options<
     {},
-    | PartsEvents<GenericOptions<P, NoInfer<A>, NoInfer<B>, Shape>>
-    | SlotEvents<P>,
+    GenericEvents<P, NoInfer<L>, NoInfer<B>, Shape> | SlotEvents<P>,
     NoInfer<Msg>
   > & {
-    readonly props: GenericOptions<P, A, B, Shape>
+    readonly props: GenericOptions<P, A, B, Shape> & Listed<P, L, Shape>
     readonly fallback?:
       | ((
           result: AsyncResult.Failure<never, unknown>

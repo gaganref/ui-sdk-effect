@@ -23,8 +23,8 @@ function formInputs<
   Input extends View.PartTarget<string>,
 >(
   h: {
-    readonly textarea: Textarea
-    readonly input: { key(key: string): Input }
+    readonly textarea: Textarea & Typed<Textarea>
+    readonly input: { key(key: string): Input & Typed<Input> }
   },
   parts: {
     readonly state: { readonly multiple: boolean }
@@ -81,5 +81,10 @@ function formInputs<Textarea, Input, FormInput, ValueInput>(
     ),
   ]
 }
+
+// An element whose `attr` says what it returns, as `h`'s do. One that says
+// `any` would let any part through as one that returns its element.
+type Typed<Element extends View.PartTarget<string>> =
+  0 extends 1 & ReturnType<Element["attr"]> ? never : unknown
 
 export { formInputs }
