@@ -145,6 +145,28 @@ const severalFromVariable = Select(h, {
   view: (select) => select.root(h.div),
 })
 
+// Lists the generic call doesn't read a value type from still compile, with
+// the value left `any`: a group of strings, items beside strings, and items
+// with props of the author's own.
+const fromGroupOfStrings = Select(h, {
+  props: {
+    items: [{ type: "group", items: ["red"] }],
+    onValueChange: (value) => String(value).toUpperCase(),
+  },
+  view: (select) => select.root(h.div),
+})
+const fromItemsAndStrings = Select(h, {
+  props: {
+    items: [{ value: "red" as const, label: "Red" }, "blue"],
+    onValueChange: (value) => value === "blue",
+  },
+  view: (select) => select.root(h.div),
+})
+const fromItemsWithProps = Select(h, {
+  props: { items: [{ value: "red", label: "Red", swatch: "#f00" }] },
+  view: (select) => select.root(h.div),
+})
+
 export {
   emitted,
   emittedFromItems,
@@ -152,7 +174,10 @@ export {
   emittedMultiple,
   emittedOpen,
   fromDefault,
+  fromGroupOfStrings,
   fromItems,
+  fromItemsAndStrings,
+  fromItemsWithProps,
   fromLiterals,
   fromValue,
   fromVariable,

@@ -33,6 +33,19 @@ const select = Select(h, {
 })
 exactly<typeof select, View.Child<"picked", never>>(select, true)
 
+// A part the author wraps, to add an attribute of their own, is taken too.
+const wrapped = Select(h, {
+  view: (select) =>
+    contents(h).children(
+      ...formInputs(h, {
+        ...select,
+        formInput: (element: typeof h.textarea) =>
+          select.formInput(element).attr("data-source", "select"),
+      })
+    ),
+})
+exactly<typeof wrapped, View.Child<"picked", never>>(wrapped, true)
+
 const combobox = Combobox(h, {
   view: (combobox) =>
     contents(h).children(
@@ -48,4 +61,4 @@ const listbox = Listbox(h, {
 })
 exactly<typeof listbox, View.Child<"picked", never>>(listbox, true)
 
-export { combobox, listbox, select }
+export { combobox, listbox, select, wrapped }

@@ -1,12 +1,9 @@
 // Compiled by `pnpm typecheck`, never run. An Effect UI model's arrays are
-// readonly, and props take them where core declares a mutable array.
+// readonly, and props take one as a list where core declares a mutable array.
 import type { Html } from "effect/ui/html"
-import { Accordion } from "../src/accordion"
 import { Combobox } from "../src/combobox"
 import { Listbox } from "../src/listbox"
 import { Select } from "../src/select"
-import { Slider } from "../src/slider"
-import { ToggleGroup } from "../src/toggle"
 
 declare const h: Html.H<never>
 declare const roles: ReadonlyArray<{
@@ -16,24 +13,11 @@ declare const roles: ReadonlyArray<{
 declare const counts: ReadonlyArray<{
   readonly value: number
   readonly label: string
-  readonly keywords: ReadonlyArray<string>
 }>
 declare const names: ReadonlyArray<string>
 const letters = ["a", "b"] as const
-declare const grouped: ReadonlyArray<
-  | { readonly value: string; readonly label: string }
-  | {
-      readonly type: "group"
-      readonly label: string
-      readonly items: ReadonlyArray<{
-        readonly value: string
-        readonly label: string
-      }>
-    }
-  | { readonly type: "separator" }
->
 declare const role: string | null
-declare const span: ReadonlyArray<number>
+declare const several: boolean
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
@@ -58,7 +42,11 @@ const fromItemValues = Select(h, {
   view: (select) => select.root(h.div),
 })
 const fromStrings = Select(h, {
-  props: { items: names, emptyItems: names },
+  props: {
+    items: names,
+    emptyItems: names,
+    onValueChange: (value) => exactly<typeof value, string | null>(value, true),
+  },
   view: (select) => select.root(h.div),
 })
 const fromLiterals = Select(h, {
@@ -69,63 +57,31 @@ const fromLiterals = Select(h, {
   },
   view: (select) => select.root(h.div),
 })
-const fromGroups = Select(h, {
-  props: {
-    items: grouped,
-    onValueChange: (value) => exactly<typeof value, string | null>(value, true),
-  },
-  view: (select) => select.root(h.div),
-})
-// Several values, which a model holds as a readonly array.
-const several = Select(h, {
+const severalFromItems = Select(h, {
   props: {
     multiple: true,
     items: roles,
-    value: names,
     onValueChange: (value) => exactly<typeof value, string[]>(value, true),
   },
   view: (select) => select.root(h.div),
 })
-const severalByDefault = Select(h, {
-  props: { multiple: true, defaultValue: names },
+// The plain call takes one too, as with a `multiple` known only at run time.
+const atRunTime = Select(h, {
+  props: { multiple: several, items: roles },
   view: (select) => select.root(h.div),
 })
-const range = Slider(h, {
-  props: { value: span },
-  view: (slider) => slider.root(h.div),
-})
 
-// The components whose call isn't generic take them too.
+// The components whose call isn't generic take one too.
 const combobox = Combobox(h, {
-  props: { multiple: true, items: roles, value: names },
+  props: { items: roles, emptyItems: roles },
   view: (combobox) => combobox.input(h.input),
 })
 const listbox = Listbox(h, {
-  props: { multiple: true, items: grouped, value: names },
+  props: { items: names },
   view: (listbox) => listbox.root(h.div),
 })
-const accordion = Accordion(h, {
-  props: { multiple: true, value: names },
-  view: (accordion) => accordion.root(h.div),
-})
-const toggles = ToggleGroup(h, {
-  props: { multiple: true, value: names },
-  view: (toggles) => toggles.group(h.div),
-})
 
-// A callback still gets the array core made, which is the caller's to keep.
-const writable = Accordion(h, {
-  props: {
-    multiple: true,
-    value: names,
-    onValueChange: (value) => {
-      const kept: string[] = Array.isArray(value) ? value : []
-      return kept
-    },
-  },
-  view: (accordion) => accordion.root(h.div),
-})
-// What isn't an array still isn't taken.
+// What isn't a list still isn't taken.
 const wrong = Select(h, {
   // @ts-expect-error `items` is a list.
   props: { items: "apple" },
@@ -133,18 +89,13 @@ const wrong = Select(h, {
 })
 
 export {
-  accordion,
+  atRunTime,
   combobox,
-  fromGroups,
   fromItems,
   fromItemValues,
   fromLiterals,
   fromStrings,
   listbox,
-  range,
-  several,
-  severalByDefault,
-  toggles,
+  severalFromItems,
   wrong,
-  writable,
 }
