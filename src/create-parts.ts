@@ -3,6 +3,7 @@
 import type {
   Attrs,
   Feature,
+  ListData,
   OptionsOf,
   Part,
   Primitive,
@@ -1126,9 +1127,10 @@ type PartsComponent<
 > = ([GenericOf<P>] extends [never]
   ? unknown
   : "multiple" extends keyof GenericOf<P>["options"]
-    ? GenericCall<P, Tags, { multiple?: false }> &
-        GenericCall<P, Tags, { multiple: true }>
-    : GenericCall<P, Tags, unknown>) &
+    ? ListedCalls<P, Tags> &
+        GenericCall<P, Tags, { multiple?: false }, false> &
+        GenericCall<P, Tags, { multiple: true }, false>
+    : GenericCall<P, Tags, unknown, false>) &
   Component.Headless<
     OptionsOf<P>,
     PartsEvents<OptionsOf<P>> | SlotEvents<P>,
@@ -1156,9 +1158,8 @@ type DefaultOf<G extends PrimitiveGeneric, K extends "T" | "U"> = G extends {
 // `defaultValue` takes no part in inference, so a literal default leaves the
 // value type wide, as it was before the call was generic.
 type GenericOptions<P extends Primitive, A, B, Shape> = WithoutInference<
-  unknown extends Shape
-    ? Applied<GenericOf<P>, A, B>["options"]
-    : Extract<Applied<GenericOf<P>, A, B>["options"], Shape>
+  ShapeOf<Applied<GenericOf<P>, A, B>["options"], Shape>,
+  ListKeys<ShapeOf<Applied<GenericOf<P>, unknown, unknown>["options"], Shape>>
 > &
   Omit<
     OptionsOf<P>,
@@ -1168,11 +1169,57 @@ type GenericOptions<P extends Primitive, A, B, Shape> = WithoutInference<
       DefaultOf<GenericOf<P>, "U">
     >["options"]
   >
-type WithoutInference<O> = O extends unknown
-  ? Omit<O, "defaultValue"> & {
+type ShapeOf<Options, Shape> = unknown extends Shape
+  ? Options
+  : Extract<Options, Shape>
+type WithoutInference<O, ListKey> = O extends unknown
+  ? {
+      [Key in keyof O as Key extends "defaultValue"
+        ? never
+        : Key]: Key extends ListKey ? ListOf<O[Key]> : O[Key]
+    } & {
       defaultValue?: NoInfer<O[keyof O & "defaultValue"]>
     }
   : never
+
+// The options that are lists, like a select's `items`: those typed as core's
+// `ListData`. They are found with the value type left unknown, since a
+// condition on the type being inferred would stop TypeScript inferring it.
+type ListKeys<Unknown> = Unknown extends unknown
+  ? {
+      [Key in keyof Unknown]-?: IsList<
+        Exclude<Unknown[Key], undefined>
+      > extends true
+        ? Key
+        : never
+    }[keyof Unknown]
+  : never
+// An `any[]` is assignable both ways too, and isn't a list. Nor is a list
+// that may be `null`, which stays as core declares it.
+type IsList<Value> = [Value] extends [ListData<unknown>]
+  ? [ListData<unknown>] extends [Value]
+    ? 0 extends 1 & (Value & ReadonlyArray<unknown>)[number]
+      ? false
+      : true
+    : false
+  : false
+// A list as a generic call takes it. Core declares the array mutable and only
+// reads it, and an Effect UI model's arrays are readonly, so it takes either.
+type ListOf<List> = ReadonlyArray<
+  (NonNullable<List> & ReadonlyArray<unknown>)[number]
+>
+// The generic calls that give `items`, tried before the ones that don't. A
+// call that gives its list knows what its items carry, so its events are
+// typed as its callbacks are, and `ValueChange` has what `onValueChange`
+// gets. With no list, nothing says what the items the view draws will carry,
+// and the events stay the plain call's.
+type ListedCalls<
+  P extends Primitive,
+  Tags extends { [S in SlotName<P>]?: string },
+> = "items" extends ListKeys<Applied<GenericOf<P>, unknown, unknown>["options"]>
+  ? GenericCall<P, Tags, { multiple?: false }, true> &
+      GenericCall<P, Tags, { multiple: true }, true>
+  : unknown
 
 // The component's call for a generic primitive, one per shape of `multiple`:
 // its options carry the value type, inferred from `items` or `value`. Props
@@ -1183,6 +1230,7 @@ type GenericCall<
   P extends Primitive,
   Tags extends { [S in SlotName<P>]?: string },
   Shape,
+  Listed extends boolean,
 > = <
   A extends GenericOf<P>["T"] = DefaultOf<GenericOf<P>, "T">,
   B extends GenericOf<P>["U"] = DefaultOf<GenericOf<P>, "U">,
@@ -1193,10 +1241,18 @@ type GenericCall<
   h: View.HelperBase<Msg, unknown>,
   options: View.Child.Options<
     {},
-    PartsEvents<OptionsOf<P>> | SlotEvents<P>,
+    | PartsEvents<
+        Listed extends true
+          ? GenericOptions<P, NoInfer<A>, NoInfer<B>, Shape>
+          : OptionsOf<P>
+      >
+    | SlotEvents<P>,
     NoInfer<Msg>
   > & {
-    readonly props: GenericOptions<P, A, B, Shape>
+    readonly props: GenericOptions<P, A, B, Shape> &
+      (Listed extends true
+        ? { readonly items: ReadonlyArray<unknown> }
+        : unknown)
     readonly fallback?:
       | ((
           result: AsyncResult.Failure<never, unknown>
