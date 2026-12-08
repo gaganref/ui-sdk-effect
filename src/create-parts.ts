@@ -1161,12 +1161,15 @@ type WithoutInference<O, ListKey> = O extends unknown
 // condition on the type being inferred would stop TypeScript inferring it.
 type ListKeys<Unknown> = Unknown extends unknown
   ? {
-      [Key in keyof Unknown]-?: IsList<NonNullable<Unknown[Key]>> extends true
+      [Key in keyof Unknown]-?: IsList<
+        Exclude<Unknown[Key], undefined>
+      > extends true
         ? Key
         : never
     }[keyof Unknown]
   : never
-// An `any[]` is assignable both ways too, and isn't a list.
+// An `any[]` is assignable both ways too, and isn't a list. Nor is a list
+// that may be `null`, which stays as core declares it.
 type IsList<Value> = [Value] extends [ListData<unknown>]
   ? [ListData<unknown>] extends [Value]
     ? 0 extends 1 & (Value & ReadonlyArray<unknown>)[number]
