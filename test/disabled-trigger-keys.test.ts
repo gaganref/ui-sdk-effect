@@ -5,6 +5,7 @@ import { Effect, Schema } from "effect"
 import { describe, expect, it } from "vitest"
 import { Button } from "../src/button"
 import { Dialog } from "../src/dialog"
+import { Menu } from "../src/menu"
 import { mounted, tick } from "./helpers"
 
 type Element = "link" | "button"
@@ -45,7 +46,7 @@ const app = (element: Element, refusing: boolean) =>
 
 type Press = "click" | "Enter" | "Space"
 
-const press = (trigger: HTMLElement, how: Press) => {
+const press = (trigger: HTMLElement, how: Press, init: KeyboardEventInit = {}) => {
   if (how === "click") {
     trigger.click()
     return
@@ -53,7 +54,7 @@ const press = (trigger: HTMLElement, how: Press) => {
   const key = how === "Enter" ? "Enter" : " "
   for (const type of ["keydown", "keyup"]) {
     trigger.dispatchEvent(
-      new KeyboardEvent(type, { key, bubbles: true, cancelable: true })
+      new KeyboardEvent(type, { ...init, key, bubbles: true, cancelable: true })
     )
   }
 }
@@ -125,10 +126,12 @@ const reaching = (selector: string, keys: ReadonlyArray<string>) =>
     })
   )
 
-it("a disabled part refuses only Enter and Space", async () => {
-  expect(
-    await reaching("#group", ["Tab", "Escape", "ArrowDown", "Enter", " ", "a"])
-  ).toEqual(["Tab", "Escape", "ArrowDown", "a"])
+// Only a popup's trigger is refused keys. A disabled part that opens nothing
+// keeps them all: its own handlers, the author's and the browser's use them,
+// for a menu's typeahead, a space typed in a field or a form sent with Enter.
+it("a disabled part that opens nothing takes every key", async () => {
+  const keys = ["Tab", "Escape", "ArrowDown", "Enter", " ", "a"]
+  expect(await reaching("#group", keys)).toEqual(keys)
 })
 
 it("the author's own control inside a disabled part takes every key", async () => {
@@ -138,3 +141,66 @@ it("the author's own control inside a disabled part takes every key", async () =
     " ",
   ])
 })
+
+// The keys a disabled trigger refuses still reach the author's own listeners
+// on the page, like a shortcut, and a key with a modifier reaches core too.
+it("a refused key and a key with a modifier still reach the page's listeners", () =>
+  mounted(app("link", true), (root) =>
+    Effect.gen(function* () {
+      const trigger = root.querySelector<HTMLElement>("#trigger")!
+      const heard: string[] = []
+      const listener = (event: Event) => {
+        const key = event as KeyboardEvent
+        heard.push(`${key.ctrlKey ? "ctrl+" : ""}${key.key}`)
+      }
+      document.addEventListener("keydown", listener)
+      trigger.focus()
+      press(trigger, "Enter")
+      press(trigger, "Enter", { ctrlKey: true })
+      yield* tick
+      document.removeEventListener("keydown", listener)
+      expect(heard).toEqual(["Enter", "ctrl+Enter"])
+    })
+  ))
+
+// A submenu's disabled trigger is one part, refused by core itself, so its
+// keys, like a space in a typeahead, are the menu's.
+const Menus = Html.component({
+  name: "Menus",
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) =>
+    Menu(h, {
+      props: { open: true },
+      view: (menu) =>
+        menu.content(h.div).children(
+          Menu(h, {
+            props: { parent: menu.api },
+            view: (sub) =>
+              sub
+                .trigger(h.div, { disabled: true })
+                .attr("id", "sub")
+                .children("New folder"),
+          })
+        ),
+    }),
+})
+
+it("a disabled submenu trigger lets its keys through", () =>
+  mounted(Menus, (root) =>
+    Effect.sync(() => {
+      const sub = root.querySelector<HTMLElement>("#sub")!
+      const event = new KeyboardEvent("keydown", {
+        key: " ",
+        bubbles: true,
+        cancelable: true,
+      })
+      let reached = false
+      sub.addEventListener("keydown", () => (reached = true))
+      sub.dispatchEvent(event)
+      expect(reached).toBe(true)
+    })
+  ))
