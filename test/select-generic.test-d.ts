@@ -93,6 +93,22 @@ const emittedSeveral = Select(h, {
   },
   view: (select) => select.root(h.div),
 })
+// A controlled value may hold what the list doesn't, and the event has it.
+declare const kept: Array<"active" | "archived">
+const listed = [{ value: "active", label: "Active" }] as const
+const emittedBeyondItems = Select(h, {
+  props: { multiple: true, items: listed, value: kept },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], Array<"active" | "archived">>(
+        event.args[0],
+        true
+      )
+    }
+    return undefined
+  },
+  view: (select) => select.root(h.div),
+})
 // The other events keep their arguments.
 const emittedOpen = Select(h, {
   props: { items: [{ value: 1, label: "One" }] },
@@ -168,6 +184,7 @@ const fromReadonlyInside = Select(h, {
 })
 
 export {
+  emittedBeyondItems,
   emittedFromItems,
   emittedFromParts,
   emittedOpen,
