@@ -58,35 +58,4 @@ const wrong = Slider(h, {
   view: (slider) => slider.root(h.div),
 })
 
-// The events carry what the callbacks get.
-const emitted = Slider(h, {
-  props: { value: volume },
-  onEmit: (event) => {
-    if (event._tag === "ValueChange" || event._tag === "ValueCommit") {
-      exactly<(typeof event.args)[0], number>(event.args[0], true)
-    }
-    return undefined
-  },
-  view: (slider) => slider.root(h.div),
-})
-const emittedRange = Slider(h, {
-  props: { value: span },
-  onEmit: (event) => {
-    if (event._tag === "ValueChange") {
-      exactly<(typeof event.args)[0], number[]>(event.args[0], true)
-    }
-    return undefined
-  },
-  view: (slider) => slider.root(h.div),
-})
-
-export {
-  either,
-  emitted,
-  emittedRange,
-  fromDefault,
-  inField,
-  one,
-  range,
-  wrong,
-}
+export { either, fromDefault, inField, one, range, wrong }

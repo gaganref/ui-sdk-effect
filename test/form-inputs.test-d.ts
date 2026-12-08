@@ -70,6 +70,22 @@ const written = <Built extends View.Content<never>>(build: () => Built) => {
   })
   return inputs
 }
+// So is an `h` whose elements don't say what `attr` returns.
+const untyped = <Built extends View.Content<never>>(
+  elements: {
+    textarea: View.PartTarget<"textarea">
+    input: { key(key: string): View.PartTarget<"input"> }
+  },
+  build: () => Built
+) => {
+  const inputs: Built[] = formInputs(elements, {
+    state: { multiple: false },
+    api: {},
+    formInput: build,
+    valueInput: build,
+  })
+  return inputs
+}
 const explicit = formInputs<
   typeof h.textarea,
   ReturnType<typeof h.input.key>,
@@ -98,4 +114,4 @@ const listbox = Listbox(h, {
 })
 exactly<typeof listbox, View.Child<"picked", never>>(listbox, true)
 
-export { boxed, combobox, explicit, listbox, select, wrapped, written }
+export { boxed, combobox, explicit, listbox, select, untyped, wrapped, written }

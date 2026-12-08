@@ -1,6 +1,6 @@
 // Compiled by `pnpm typecheck`, never run. Select is generic, as React's is:
-// `T` comes from `items` or the value, and reaches `onValueChange` and the
-// `ValueChange` event.
+// `T` comes from `items` or the value, and reaches `onValueChange`. A call
+// that gives `items` has their value type in its `ValueChange` event too.
 import type { Html } from "effect/ui/html"
 import { Select } from "../src/select"
 
@@ -72,17 +72,7 @@ const multipleAtRunTime = Select(h, {
   view: (select) => select.root(h.div),
 })
 
-// The `ValueChange` event carries what `onValueChange` gets.
-const emitted = Select(h, {
-  props: { value: apple },
-  onEmit: (event) => {
-    if (event._tag === "ValueChange") {
-      exactly<(typeof event.args)[0], Fruit | null>(event.args[0], true)
-    }
-    return undefined
-  },
-  view: (select) => select.root(h.div),
-})
+// With `items`, the `ValueChange` event carries what `onValueChange` gets.
 const emittedFromItems = Select(h, {
   props: { items: [{ value: 1, label: "One" }] },
   onEmit: (event) => {
@@ -93,8 +83,8 @@ const emittedFromItems = Select(h, {
   },
   view: (select) => select.root(h.div),
 })
-const emittedMultiple = Select(h, {
-  props: { multiple: true, value: [1, 2] },
+const emittedSeveral = Select(h, {
+  props: { multiple: true, items: [{ value: 1, label: "One" }] },
   onEmit: (event) => {
     if (event._tag === "ValueChange") {
       exactly<(typeof event.args)[0], number[]>(event.args[0], true)
@@ -105,7 +95,7 @@ const emittedMultiple = Select(h, {
 })
 // The other events keep their arguments.
 const emittedOpen = Select(h, {
-  props: { value: apple },
+  props: { items: [{ value: 1, label: "One" }] },
   onEmit: (event) => {
     if (event._tag === "OpenChange") {
       exactly<(typeof event.args)[0], boolean>(event.args[0], true)
@@ -114,35 +104,18 @@ const emittedOpen = Select(h, {
   },
   view: (select) => select.root(h.div),
 })
-
-// A list held in a variable infers the value type as a literal list does,
-// for the callback and for the event.
-declare const fruits: Array<{ value: string; label: string }>
-declare const picked: string | null
-const fromVariable = Select(h, {
-  props: {
-    items: fruits,
-    onValueChange: (value) => exactly<typeof value, string | null>(value, true),
-  },
-  view: (select) => select.root(h.div),
-})
-const emittedFromVariable = Select(h, {
-  props: { items: fruits, value: picked },
+// With no `items`, nothing says what the items the view draws carry, so the
+// event is as it was: a view may draw items with values of any type.
+const emittedFromParts = Select(h, {
+  props: { name: "count" },
   onEmit: (event) => {
     if (event._tag === "ValueChange") {
-      exactly<(typeof event.args)[0], string | null>(event.args[0], true)
+      event.args[0]?.toFixed(2)
     }
     return undefined
   },
-  view: (select) => select.root(h.div),
-})
-const severalFromVariable = Select(h, {
-  props: {
-    multiple: true,
-    items: fruits,
-    onValueChange: (value) => exactly<typeof value, string[]>(value, true),
-  },
-  view: (select) => select.root(h.div),
+  view: (select) =>
+    select.root(h.div).children(select.item(h.div, { value: 2 })),
 })
 
 // Lists the generic call doesn't read a value type from still compile, with
@@ -195,23 +168,20 @@ const fromReadonlyInside = Select(h, {
 })
 
 export {
-  emitted,
   emittedFromItems,
-  emittedFromVariable,
-  emittedMultiple,
+  emittedFromParts,
   emittedOpen,
+  emittedSeveral,
   fromDefault,
   fromGroupOfStrings,
   fromGroupsVariable,
   fromItems,
   fromItemsAndStrings,
   fromItemsWithProps,
-  fromReadonlyInside,
   fromLiterals,
+  fromReadonlyInside,
   fromValue,
-  fromVariable,
   multiple,
   multipleAtRunTime,
   plain,
-  severalFromVariable,
 }

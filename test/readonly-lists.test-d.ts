@@ -23,12 +23,19 @@ type Equal<A, B> =
     : false
 const exactly = <T, Expected>(_value: T, _same: Equal<T, Expected>) => {}
 
-// A select's items, and the value type still comes from them.
+// A select's items, and the value type still comes from them, for the
+// callback and for the event.
 const fromItems = Select(h, {
   props: {
     items: roles,
     value: role,
     onValueChange: (value) => exactly<typeof value, string | null>(value, true),
+  },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], string | null>(event.args[0], true)
+    }
+    return undefined
   },
   view: (select) => select.root(h.div),
 })
