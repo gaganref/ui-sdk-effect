@@ -734,8 +734,14 @@ function guardAt(top: Window | ShadowRoot) {
     const listener = (event: Event) => {
       // Only the part clicked refuses it: a disabled group still lets the
       // author's own buttons and links inside it work.
+      // A scripted click can have a target that isn't an element, like the
+      // shadow root itself.
       let node = event.target as Element | null
-      while (node && !bound.has(node) && !node.matches(ownControl)) {
+      while (
+        node?.nodeType === 1 &&
+        !bound.has(node) &&
+        !node.matches(ownControl)
+      ) {
         node = node.parentElement
       }
       if (
