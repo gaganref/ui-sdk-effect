@@ -89,3 +89,52 @@ it.each(["click", "Enter", "Space"] as const)(
     expect(await opens("link", false, how)).toBe(true)
   }
 )
+
+// A disabled Button whose element holds the author's own button.
+const Group = Html.component({
+  name: "Group",
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) =>
+    Button(h, {
+      props: { disabled: true },
+      view: (button) =>
+        button
+          .root(h.div)
+          .attr("id", "group")
+          .children(h.button.attr("id", "own").children("Own")),
+    }),
+})
+
+// The keys that reach an element's own listeners.
+const reaching = (selector: string, keys: ReadonlyArray<string>) =>
+  mounted(Group, (root) =>
+    Effect.sync(() => {
+      const el = root.querySelector<HTMLElement>(selector)!
+      const heard: string[] = []
+      el.addEventListener("keydown", (event) => heard.push(event.key))
+      for (const key of keys) {
+        el.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
+        )
+      }
+      return heard
+    })
+  )
+
+it("a disabled part refuses only Enter and Space", async () => {
+  expect(
+    await reaching("#group", ["Tab", "Escape", "ArrowDown", "Enter", " ", "a"])
+  ).toEqual(["Tab", "Escape", "ArrowDown", "a"])
+})
+
+it("the author's own control inside a disabled part takes every key", async () => {
+  expect(await reaching("#own", ["Tab", "Enter", " "])).toEqual([
+    "Tab",
+    "Enter",
+    " ",
+  ])
+})
