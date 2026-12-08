@@ -757,9 +757,8 @@ function guardAt(top: Window | ShadowRoot) {
           key.shiftKey ||
           node?.nodeType !== 1 ||
           event.composedPath()[0] !== node ||
-          (bound.get(node) ?? 0) < 2 ||
-          !node.hasAttribute("aria-haspopup") ||
-          node.getAttribute("aria-disabled") !== "true"
+          node.getAttribute("aria-disabled") !== "true" ||
+          !triggerDisabledByAnother(node as HTMLElement)
         ) {
           return
         }
@@ -843,17 +842,39 @@ function keepServed(id: string | undefined) {
 // reversed in place, rebind one at a time, so one lets go of its old part
 // only while that part is still its own.
 const boundTo = new WeakMap<Part, HTMLElement>()
+// The parts each element holds, for the guard's question below.
+const partsOn = new WeakMap<HTMLElement, Set<Part>>()
 
 function bindTo(part: Part, el: HTMLElement) {
   boundTo.set(part, el)
+  let parts = partsOn.get(el)
+  if (!parts) {
+    partsOn.set(el, (parts = new Set()))
+  }
+  parts.add(part)
   ref(part, host)(el)
 }
 
 function unbindFrom(part: Part, el: HTMLElement) {
   if (boundTo.get(part) === el) {
     boundTo.delete(part)
+    partsOn.get(el)?.delete(part)
     ref(part, host)(null)
   }
+}
+
+// Whether a popup's trigger on the element is disabled by another part on
+// it and not by its own props: then core still presses it on a key.
+function triggerDisabledByAnother(el: HTMLElement) {
+  return [...(partsOn.get(el) ?? [])].some((part) => {
+    const own = partAttrs(part, part.props) as Record<string, unknown>
+    const popup = own["aria-haspopup"]
+    return (
+      popup !== undefined &&
+      popup !== "false" &&
+      own["aria-disabled"] !== "true"
+    )
+  })
 }
 
 const BindPart = Mount.makeStream(
