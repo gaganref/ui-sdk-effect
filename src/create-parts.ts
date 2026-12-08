@@ -719,22 +719,33 @@ function listen(part: Part, el: HTMLElement) {
 
 // Effect UI runs an author's click handler from its container's capture
 // listener, before a part can refuse it, so a click on a disabled part stops
-// at the window first, as it never reaches onClick in the other frameworks.
+// above the container first, as it never reaches onClick in the other
+// frameworks. That is at the window, or at the shadow root the part is in,
+// since outside a shadow root a click's target is the root's host.
 const bound = new WeakMap<Element, number>()
 const ownControl = "a[href], button, input, select, textarea, [tabindex]"
-const guards = new WeakMap<Window, { count: number; listener: EventListener }>()
+const guards = new WeakMap<
+  Window | ShadowRoot,
+  { count: number; listener: EventListener }
+>()
 function guardDisabled(el: HTMLElement) {
   bound.set(el, (bound.get(el) ?? 0) + 1)
-  const view = el.ownerDocument.defaultView
-  let guard = view && guards.get(view)
-  if (view && !guard) {
+  const root = el.getRootNode()
+  const top =
+    "host" in root ? (root as ShadowRoot) : el.ownerDocument.defaultView
+  let guard = top && guards.get(top)
+  if (top && !guard) {
     const listener = (event: Event) => {
       // Only the part clicked refuses it: a disabled group still lets the
       // author's own buttons and links inside it work.
-      let node = event.target as Element | null
-      while (node && !bound.has(node) && !node.matches(ownControl)) {
-        node = node.parentElement
-      }
+      const node = event
+        .composedPath()
+        .find(
+          (node): node is Element =>
+            (node as Node).nodeType === 1 &&
+            (bound.has(node as Element) ||
+              (node as Element).matches(ownControl))
+        )
       if (
         node &&
         bound.has(node) &&
@@ -744,8 +755,8 @@ function guardDisabled(el: HTMLElement) {
         event.stopImmediatePropagation()
       }
     }
-    guards.set(view, (guard = { count: 0, listener }))
-    view.addEventListener("click", listener, true)
+    guards.set(top, (guard = { count: 0, listener }))
+    top.addEventListener("click", listener, true)
   }
   if (guard) {
     guard.count++
@@ -757,9 +768,9 @@ function guardDisabled(el: HTMLElement) {
     } else {
       bound.set(el, left)
     }
-    if (view && guard && --guard.count === 0) {
-      guards.delete(view)
-      view.removeEventListener("click", guard.listener, true)
+    if (top && guard && --guard.count === 0) {
+      guards.delete(top)
+      top.removeEventListener("click", guard.listener, true)
     }
   }
 }
