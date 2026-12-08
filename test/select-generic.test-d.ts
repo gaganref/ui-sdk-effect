@@ -1,5 +1,6 @@
 // Compiled by `pnpm typecheck`, never run. Select is generic, as React's is:
-// `T` comes from `items` or the value, and reaches `onValueChange`.
+// `T` comes from `items` or the value, and reaches `onValueChange` and the
+// `ValueChange` event.
 import type { Html } from "effect/ui/html"
 import { Select } from "../src/select"
 
@@ -71,7 +72,54 @@ const multipleAtRunTime = Select(h, {
   view: (select) => select.root(h.div),
 })
 
+// The `ValueChange` event carries what `onValueChange` gets.
+const emitted = Select(h, {
+  props: { value: apple },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], Fruit | null>(event.args[0], true)
+    }
+    return undefined
+  },
+  view: (select) => select.root(h.div),
+})
+const emittedFromItems = Select(h, {
+  props: { items: [{ value: 1, label: "One" }] },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], number | null>(event.args[0], true)
+    }
+    return undefined
+  },
+  view: (select) => select.root(h.div),
+})
+const emittedMultiple = Select(h, {
+  props: { multiple: true, value: [1, 2] },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], number[]>(event.args[0], true)
+    }
+    return undefined
+  },
+  view: (select) => select.root(h.div),
+})
+// The other events keep their arguments.
+const emittedOpen = Select(h, {
+  props: { value: apple },
+  onEmit: (event) => {
+    if (event._tag === "OpenChange") {
+      exactly<(typeof event.args)[0], boolean>(event.args[0], true)
+    }
+    return undefined
+  },
+  view: (select) => select.root(h.div),
+})
+
 export {
+  emitted,
+  emittedFromItems,
+  emittedMultiple,
+  emittedOpen,
   fromDefault,
   fromItems,
   fromLiterals,

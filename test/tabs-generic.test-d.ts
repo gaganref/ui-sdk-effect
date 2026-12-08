@@ -43,4 +43,19 @@ const fromDefault = Tabs(h, {
   view: (tabs) => tabs.root(h.div),
 })
 
-export { fromDefault, plain, typed, wrong }
+// The `ValueChange` event carries what `onValueChange` gets.
+const emitted = Tabs(h, {
+  props: { value: tab },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], "account" | "billing" | null>(
+        event.args[0],
+        true
+      )
+    }
+    return undefined
+  },
+  view: (tabs) => tabs.root(h.div),
+})
+
+export { emitted, fromDefault, plain, typed, wrong }
