@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest"
 import { Button } from "../src/button"
 import { Dialog } from "../src/dialog"
 import { Menu } from "../src/menu"
+import { Tooltip } from "../src/tooltip"
 import { mounted, tick } from "./helpers"
 
 type Element = "link" | "button"
@@ -202,5 +203,83 @@ it("a disabled submenu trigger lets its keys through", () =>
       sub.addEventListener("keydown", () => (reached = true))
       sub.dispatchEvent(event)
       expect(reached).toBe(true)
+    })
+  ))
+
+// A trigger that its own props disable, sharing its element with a Tooltip:
+// core refuses it itself, so Space is the page's, to scroll, and the menu's,
+// for typeahead.
+const SelfDisabled = Html.component({
+  name: "SelfDisabled",
+  model: Schema.Null,
+  message: Schema.Never,
+}).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) =>
+    h.div.children(
+      Tooltip(h, {
+        key: "menu",
+        view: (tooltip) =>
+          Menu(h, {
+            view: (menu) =>
+              tooltip
+                .trigger(
+                  menu.trigger(h.a.attr("href", "#menu"), { disabled: true })
+                )
+                .attr("id", "menu-trigger")
+                .children("Menu"),
+          }),
+      }),
+      Menu(h, {
+        key: "open",
+        props: { open: true },
+        view: (menu) =>
+          menu.content(h.div).children(
+            Tooltip(h, {
+              view: (tooltip) =>
+                Menu(h, {
+                  props: { parent: menu.api },
+                  view: (sub) =>
+                    tooltip
+                      .trigger(sub.trigger(h.div, { disabled: true }))
+                      .attr("id", "sub-trigger")
+                      .children("Save"),
+                }),
+            }),
+            menu.item(h.div).attr("id", "save-as").children("Save as")
+          ),
+      })
+    ),
+})
+
+it("a menu trigger disabled by its own props leaves Space to the page", () =>
+  mounted(SelfDisabled, (root) =>
+    Effect.sync(() => {
+      const trigger = root.querySelector<HTMLElement>("#menu-trigger")!
+      expect(trigger.getAttribute("aria-disabled")).toBe("true")
+      const event = new KeyboardEvent("keydown", {
+        key: " ",
+        bubbles: true,
+        cancelable: true,
+      })
+      trigger.dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+    })
+  ))
+
+it("a space typed past a submenu trigger disabled by its own props moves on", () =>
+  mounted(SelfDisabled, (root) =>
+    Effect.gen(function* () {
+      const sub = root.querySelector<HTMLElement>("#sub-trigger")!
+      expect(sub.getAttribute("aria-disabled")).toBe("true")
+      sub.focus()
+      for (const key of ["s", "a", "v", "e", " "]) {
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })
+        )
+      }
+      yield* tick
+      expect(document.activeElement?.id).toBe("save-as")
     })
   ))
