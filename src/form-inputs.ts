@@ -25,15 +25,15 @@ function formInputs<
   parts: {
     readonly state: { readonly multiple: boolean }
     readonly api: object
-    // Each part is generic in the element it takes, so the element it
-    // returns is read from `h`. Inferred from the part, it would be `any`.
-    readonly formInput: <B extends View.PartTarget<string>>(
-      element: B
-    ) => ReturnType<B["attr"]>
-    readonly valueInput: <B extends View.PartTarget<string>>(
-      element: B,
+    // The element a part returns is read from `h` alone. Inferred from the
+    // part, which is generic in the element it takes, it would be `any`.
+    formInput(
+      element: NoInfer<Textarea>
+    ): ReturnType<NoInfer<Textarea>["attr"]>
+    valueInput(
+      element: NoInfer<Input>,
       props: { readonly id: string; readonly value: string }
-    ) => ReturnType<B["attr"]>
+    ): ReturnType<NoInfer<Input>["attr"]>
   }
 ): Array<ReturnType<Textarea["attr"]> | ReturnType<Input["attr"]>> {
   const values = parts.state.multiple

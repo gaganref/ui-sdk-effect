@@ -4,9 +4,7 @@ import type {
   Attrs,
   Feature,
   ListData,
-  ListGroup,
   ListItem,
-  ListSeparator,
   OptionsOf,
   Part,
   Primitive,
@@ -1116,40 +1114,49 @@ type PartsComponent<
     never
   >
 
-// Core declares its array options mutable, and only reads them. An Effect UI
-// model's arrays are readonly, so props take an array of either kind.
-type ReadonlyArrays<Options> = {
-  [Key in keyof Options]: Options[Key] extends infer Value
-    ? Value extends ReadonlyArray<unknown>
-      ? Readonly<Value>
-      : Value
-    : never
-}
-
-// A list as props take it: `ListData`, readonly down to a group's items and
-// an item's keywords.
-type ReadonlyListData<T> = ReadonlyArray<
-  | ReadonlyListItem<T>
-  | (Omit<ListGroup<T>, "items"> & {
-      readonly items: ReadonlyArray<ReadonlyListItem<T> | (T & string)>
-    })
-  | ListSeparator
-  | (T & string)
->
-type ReadonlyListItem<T> = Omit<ListItem<T>, "keywords"> & {
-  readonly keywords?: ReadonlyArray<string>
-}
+// Core declares a list, like a select's `items`, as a mutable array, and only
+// reads it. An Effect UI model's arrays are readonly, so props take a list of
+// either kind. An array that core hands back, like a `defaultValue` a form
+// reset passes to `onValueChange`, stays as core declares it.
+type ReadonlyLists<Options> = Options extends unknown
+  ? {
+      [Key in keyof Options]: Key extends ListKeys<Options>
+        ? Readonly<Options[Key]>
+        : Options[Key]
+    }
+  : never
+// The options that are lists: those whose type is core's `ListData`, which
+// an option typed `any`, like a plain select's `value`, isn't.
+type ListKeys<Options> = Options extends unknown
+  ? {
+      [Key in keyof Options]-?: IsList<NonNullable<Options[Key]>> extends true
+        ? Key
+        : never
+    }[keyof Options]
+  : never
+type IsList<Value> = 0 extends 1 & Value
+  ? false
+  : [Value] extends [ListData<unknown>]
+    ? [ListData<unknown>] extends [Value]
+      ? true
+      : false
+    : false
 
 // The props of the plain call. For a generic primitive its lists hold items
-// of any value type, where core's plain options say `any[]`. An `any[]` would
-// take a list held in a variable before the generic call saw it, since
-// TypeScript tries every call for a subtype first, and items with no
-// `keywords` or `disabled` are a subtype of `any` alone.
+// of any value type, with any props of the author's beside core's, where
+// core's plain options say `any[]`. TypeScript tries every call for a subtype
+// before it tries any for assignability, and item objects with no `keywords`
+// or `disabled`, as a list held in a variable has, are a subtype of `any[]`
+// alone. So the plain call was tried first there, and its `any` reached the
+// callbacks even where the generic call then took the props.
 type PlainOptions<P extends Primitive> = [GenericOf<P>] extends [never]
-  ? ReadonlyArrays<OptionsOf<P>>
-  : ReadonlyArrays<Omit<OptionsOf<P>, ListKeys<UnknownOptions<P>>>> & {
-      [Key in keyof OptionsOf<P> &
-        ListKeys<UnknownOptions<P>>]?: ReadonlyListData<unknown>
+  ? ReadonlyLists<OptionsOf<P>>
+  : Omit<OptionsOf<P>, ListKeys<UnknownOptions<P>>> & {
+      readonly [Key in keyof OptionsOf<P> &
+        ListKeys<UnknownOptions<P>>]?: ReadonlyArray<
+        | ListData<unknown>[number]
+        | (ListItem<unknown> & { readonly [prop: string]: unknown })
+      >
     }
 type UnknownOptions<P> = Applied<GenericOf<P>, unknown, unknown>["options"]
 
@@ -1169,65 +1176,31 @@ type DefaultOf<G extends PrimitiveGeneric, K extends "T" | "U"> = G extends {
 
 // A generic's options of one `multiple` shape, with what `WithOptions` adds.
 // `defaultValue` takes no part in inference, so a literal default leaves the
-// value type wide, as it was before the call was generic.
+// value type wide, as it was before the call was generic. The lists are found
+// with the value type left unknown, since a condition on the type being
+// inferred would stop TypeScript inferring it.
 type GenericOptions<P extends Primitive, A, B, Shape> = WithoutInference<
   ShapeOf<Applied<GenericOf<P>, A, B>["options"], Shape>,
-  ShapeOf<UnknownOptions<P>, Shape>
+  ListKeys<ShapeOf<UnknownOptions<P>, Shape>>
 > &
-  ReadonlyArrays<
-    Omit<
-      OptionsOf<P>,
-      keyof Applied<
-        GenericOf<P>,
-        DefaultOf<GenericOf<P>, "T">,
-        DefaultOf<GenericOf<P>, "U">
-      >["options"]
-    >
+  Omit<
+    OptionsOf<P>,
+    keyof Applied<
+      GenericOf<P>,
+      DefaultOf<GenericOf<P>, "T">,
+      DefaultOf<GenericOf<P>, "U">
+    >["options"]
   >
 type ShapeOf<Options, Shape> = unknown extends Shape
   ? Options
   : Extract<Options, Shape>
-// The options that are arrays whatever the value type is, like a select's
-// `items`, and its `value` with `multiple`, and those of them that are lists.
-// They are found in `Unknown`, the options with the value type left unknown,
-// since a condition on the type being inferred would stop TypeScript
-// inferring it.
-type ArrayKeys<Unknown> = Unknown extends unknown
-  ? {
-      [Key in keyof Unknown]-?: [NonNullable<Unknown[Key]>] extends [
-        ReadonlyArray<unknown>,
-      ]
-        ? Key
-        : never
-    }[keyof Unknown]
-  : never
-type ListKeys<Unknown> = Unknown extends unknown
-  ? {
-      [Key in keyof Unknown]-?: [NonNullable<Unknown[Key]>] extends [
-        ListData<unknown>,
-      ]
-        ? Key
-        : never
-    }[keyof Unknown]
-  : never
-type ListOf<Value> = Value extends ListData<infer T> | undefined
-  ? ReadonlyListData<T> | undefined
-  : Value
-type WithoutInference<O, Unknown> = O extends unknown
+type WithoutInference<O, ListKey> = O extends unknown
   ? {
       [Key in keyof O as Key extends "defaultValue"
         ? never
-        : Key]: Key extends ListKeys<Unknown>
-        ? ListOf<O[Key]>
-        : Key extends ArrayKeys<Unknown>
-          ? Readonly<O[Key]>
-          : O[Key]
+        : Key]: Key extends ListKey ? Readonly<O[Key]> : O[Key]
     } & {
-      defaultValue?: NoInfer<
-        "defaultValue" extends ArrayKeys<Unknown>
-          ? Readonly<O[keyof O & "defaultValue"]>
-          : O[keyof O & "defaultValue"]
-      >
+      defaultValue?: NoInfer<O[keyof O & "defaultValue"]>
     }
   : never
 
