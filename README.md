@@ -91,6 +91,7 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 - A Select takes a readonly array as `items`, and core hands the same array back through a part's state, like `select.stateOf("content").items`, typed as writable. Never write to it.
 - Combobox, Listbox, Autocomplete and Command still want a mutable array for `items`. So does a Select whose `multiple` is known only at run time.
 - A Select's `ValueChange` event has the type its `onValueChange` gets only when the call gives `items` in a form the typed call takes, such as written inline or as a readonly array. Otherwise the event's value is `any`.
+- A disabled part still takes clicks in an app mounted straight on a shadow root, as `BrowserHost.defineElement` does with `shadow`. Mount it on an element inside the shadow root.
 
 ## Testing
 

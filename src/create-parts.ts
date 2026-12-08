@@ -721,19 +721,28 @@ function listen(part: Part, el: HTMLElement) {
 // Effect UI runs an author's click handler from its container's capture
 // listener, before a part can refuse it, so a click on a disabled part stops
 // at the window first, as it never reaches onClick in the other frameworks.
+// A part in a shadow root is guarded at that root too, since at the window a
+// click from inside a shadow root has the root's host as its target.
 const bound = new WeakMap<Element, number>()
 const ownControl = "a[href], button, input, select, textarea, [tabindex]"
-const guards = new WeakMap<Window, { count: number; listener: EventListener }>()
-function guardDisabled(el: HTMLElement) {
-  bound.set(el, (bound.get(el) ?? 0) + 1)
-  const view = el.ownerDocument.defaultView
-  let guard = view && guards.get(view)
-  if (view && !guard) {
+const guards = new WeakMap<
+  Window | ShadowRoot,
+  { count: number; listener: EventListener }
+>()
+function guardAt(top: Window | ShadowRoot) {
+  let guard = guards.get(top)
+  if (!guard) {
     const listener = (event: Event) => {
       // Only the part clicked refuses it: a disabled group still lets the
       // author's own buttons and links inside it work.
+      // A scripted click can have a target that isn't an element, like the
+      // shadow root itself.
       let node = event.target as Element | null
-      while (node && !bound.has(node) && !node.matches(ownControl)) {
+      while (
+        node?.nodeType === 1 &&
+        !bound.has(node) &&
+        !node.matches(ownControl)
+      ) {
         node = node.parentElement
       }
       if (
@@ -745,12 +754,28 @@ function guardDisabled(el: HTMLElement) {
         event.stopImmediatePropagation()
       }
     }
-    guards.set(view, (guard = { count: 0, listener }))
-    view.addEventListener("click", listener, true)
+    guards.set(top, (guard = { count: 0, listener }))
+    top.addEventListener("click", listener, true)
   }
-  if (guard) {
-    guard.count++
+  const held = guard
+  held.count++
+  return () => {
+    if (--held.count === 0) {
+      guards.delete(top)
+      top.removeEventListener("click", held.listener, true)
+    }
   }
+}
+function guardDisabled(el: HTMLElement) {
+  bound.set(el, (bound.get(el) ?? 0) + 1)
+  const view = el.ownerDocument.defaultView
+  const root = el.getRootNode()
+  const unguards = [
+    view && guardAt(view),
+    // A fragment with a host is a shadow root. An element that isn't in a
+    // page yet has its topmost ancestor as its root, and a link has a `host`.
+    root.nodeType === 11 && "host" in root && guardAt(root as ShadowRoot),
+  ]
   return () => {
     const left = bound.get(el)! - 1
     if (left === 0) {
@@ -758,9 +783,10 @@ function guardDisabled(el: HTMLElement) {
     } else {
       bound.set(el, left)
     }
-    if (view && guard && --guard.count === 0) {
-      guards.delete(view)
-      view.removeEventListener("click", guard.listener, true)
+    for (const unguard of unguards) {
+      if (unguard) {
+        unguard()
+      }
     }
   }
 }
