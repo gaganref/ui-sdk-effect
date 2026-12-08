@@ -1160,33 +1160,38 @@ type WithoutInference<O, ListKey> = O extends unknown
 // condition on the type being inferred would stop TypeScript inferring it.
 type ListKeys<Unknown> = Unknown extends unknown
   ? {
-      [Key in keyof Unknown]-?: [NonNullable<Unknown[Key]>] extends [
-        ListData<unknown>,
-      ]
-        ? [ListData<unknown>] extends [NonNullable<Unknown[Key]>]
-          ? Key
-          : never
+      [Key in keyof Unknown]-?: IsList<NonNullable<Unknown[Key]>> extends true
+        ? Key
         : never
     }[keyof Unknown]
   : never
+// An `any[]` is assignable both ways too, and isn't a list.
+type IsList<Value> = [Value] extends [ListData<unknown>]
+  ? [ListData<unknown>] extends [Value]
+    ? 0 extends 1 & (Value & ReadonlyArray<unknown>)[number]
+      ? false
+      : true
+    : false
+  : false
 // A list as a generic call takes it. Core declares the array mutable and only
 // reads it, and an Effect UI model's arrays are readonly, so it takes either.
 type ListOf<List> = ReadonlyArray<
   (NonNullable<List> & ReadonlyArray<unknown>)[number]
 >
-// The lists again, typed by their own parameter, which only a list infers.
-// The events read it: a call that gives a list knows what its items carry.
+// The lists again, typed by a parameter that only a list infers. It says
+// whether the call gave a list, which the events ask.
 type Listed<P extends Primitive, L, Shape> = {
   readonly [Key in ListKeys<
     ShapeOf<Applied<GenericOf<P>, unknown, unknown>["options"], Shape>
   >]?: ReadonlyArray<ListData<L>[number]>
 }
-// A generic call's events. With a list, they carry its items' value type, so
-// `ValueChange` has what `onValueChange` gets. With none, nothing says what
-// the parts the view draws will carry, and the events are the plain call's.
-type GenericEvents<P extends Primitive, L, B, Shape> = 0 extends 1 & L
+// A generic call's events. With a list, they are typed as its callbacks are,
+// so `ValueChange` has what `onValueChange` gets. With none, nothing says
+// what the parts the view draws will carry, and the events are the plain
+// call's.
+type GenericEvents<P extends Primitive, A, B, L, Shape> = 0 extends 1 & L
   ? PartsEvents<OptionsOf<P>>
-  : PartsEvents<GenericOptions<P, L, B, Shape>>
+  : PartsEvents<GenericOptions<P, A, B, Shape>>
 
 // The component's call for a generic primitive, one per shape of `multiple`:
 // its options carry the value type, inferred from `items` or `value`. Props
@@ -1208,7 +1213,8 @@ type GenericCall<
   h: View.HelperBase<Msg, unknown>,
   options: View.Child.Options<
     {},
-    GenericEvents<P, NoInfer<L>, NoInfer<B>, Shape> | SlotEvents<P>,
+    | GenericEvents<P, NoInfer<A>, NoInfer<B>, NoInfer<L>, Shape>
+    | SlotEvents<P>,
     NoInfer<Msg>
   > & {
     readonly props: GenericOptions<P, A, B, Shape> & Listed<P, L, Shape>
