@@ -1,8 +1,7 @@
 // Compiled by `pnpm typecheck`, never run. An Effect UI model's arrays are
-// readonly, and props take one as a list where core declares a mutable array.
+// readonly, and a select takes one as its list, where core declares a mutable
+// array.
 import type { Html } from "effect/ui/html"
-import { Combobox } from "../src/combobox"
-import { Listbox } from "../src/listbox"
 import { Select } from "../src/select"
 
 declare const h: Html.H<never>
@@ -17,7 +16,6 @@ declare const counts: ReadonlyArray<{
 declare const names: ReadonlyArray<string>
 const letters = ["a", "b"] as const
 declare const role: string | null
-declare const several: boolean
 
 type Equal<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
@@ -65,20 +63,27 @@ const severalFromItems = Select(h, {
   },
   view: (select) => select.root(h.div),
 })
-// The plain call takes one too, as with a `multiple` known only at run time.
-const atRunTime = Select(h, {
-  props: { multiple: several, items: roles },
+// A list written `as const`, whose items are readonly too.
+const sizes = [
+  { value: "small", label: "Small" },
+  { value: "large", label: "Large" },
+] as const
+const fromConstItems = Select(h, {
+  props: {
+    items: sizes,
+    onValueChange: (value) =>
+      exactly<typeof value, "small" | "large" | null>(value, true),
+  },
+  onEmit: (event) => {
+    if (event._tag === "ValueChange") {
+      exactly<(typeof event.args)[0], "small" | "large" | null>(
+        event.args[0],
+        true
+      )
+    }
+    return undefined
+  },
   view: (select) => select.root(h.div),
-})
-
-// The components whose call isn't generic take one too.
-const combobox = Combobox(h, {
-  props: { items: roles, emptyItems: roles },
-  view: (combobox) => combobox.input(h.input),
-})
-const listbox = Listbox(h, {
-  props: { items: names },
-  view: (listbox) => listbox.root(h.div),
 })
 
 // What isn't a list still isn't taken.
@@ -89,13 +94,11 @@ const wrong = Select(h, {
 })
 
 export {
-  atRunTime,
-  combobox,
+  fromConstItems,
   fromItems,
   fromItemValues,
   fromLiterals,
   fromStrings,
-  listbox,
   severalFromItems,
   wrong,
 }

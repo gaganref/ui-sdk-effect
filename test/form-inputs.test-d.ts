@@ -33,30 +33,55 @@ const select = Select(h, {
 })
 exactly<typeof select, View.Child<"picked", never>>(select, true)
 
-// A part the author wraps, to add an attribute of their own, is taken too.
+// A part the author wraps to add an attribute is typed the same way.
 const wrapped = Select(h, {
   view: (select) =>
     contents(h).children(
       ...formInputs(h, {
         ...select,
-        formInput: (element: typeof h.textarea) =>
-          select.formInput(element).attr("data-source", "select"),
+        formInput: (element) =>
+          select.formInput(element.attr("data-source", "select")),
       })
     ),
 })
 exactly<typeof wrapped, View.Child<"picked", never>>(wrapped, true)
-// So is one that builds another element around the part's.
+// Parts that draw another element, or that the author writes, are taken as
+// before, and give what the author's functions return.
 const boxed = Select(h, {
-  view: (select) =>
-    contents(h).children(
-      ...formInputs(h, {
-        ...select,
-        formInput: (element: typeof h.textarea) =>
-          h.div.children(select.formInput(element)),
-      })
-    ),
+  view: (select) => {
+    const inputs = formInputs(h, {
+      ...select,
+      formInput: (element) => h.div.children(select.formInput(element)),
+      valueInput: (element, props) =>
+        h.div.children(select.valueInput(element, props)),
+    })
+    const box = h.div.children(select.formInput(h.textarea))
+    exactly<typeof inputs, Array<typeof box>>(inputs, true)
+    return contents(h).children(...inputs)
+  },
 })
 exactly<typeof boxed, View.Child<"picked", never>>(boxed, true)
+const written = <Built extends View.Content<never>>(build: () => Built) => {
+  const inputs: Built[] = formInputs(h, {
+    state: { multiple: false },
+    api: {},
+    formInput: build,
+    valueInput: build,
+  })
+  return inputs
+}
+const explicit = formInputs<
+  typeof h.textarea,
+  ReturnType<typeof h.input.key>,
+  string,
+  number
+>(h, {
+  state: { multiple: false },
+  api: {},
+  formInput: () => "form",
+  valueInput: () => 1,
+})
+exactly<typeof explicit, Array<string | number>>(explicit, true)
 
 const combobox = Combobox(h, {
   view: (combobox) =>
@@ -73,4 +98,4 @@ const listbox = Listbox(h, {
 })
 exactly<typeof listbox, View.Child<"picked", never>>(listbox, true)
 
-export { boxed, combobox, listbox, select, wrapped }
+export { boxed, combobox, explicit, listbox, select, wrapped, written }
