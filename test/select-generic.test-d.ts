@@ -146,24 +146,51 @@ const severalFromVariable = Select(h, {
 })
 
 // Lists the generic call doesn't read a value type from still compile, with
-// the value left `any`: a group of strings, items beside strings, and items
-// with props of the author's own.
+// the value left `any`, as before the call took a list held in a variable: a
+// group of strings, items beside strings, items with props of the author's
+// own, a group held in a variable, and readonly arrays inside an item.
+const untyped = <T>(_value: T, _any: 0 extends 1 & T ? true : false) => {}
+const groups = [{ type: "group", items: ["red"] }]
+const keywords = ["warm"] as const
 const fromGroupOfStrings = Select(h, {
   props: {
     items: [{ type: "group", items: ["red"] }],
-    onValueChange: (value) => String(value).toUpperCase(),
+    onValueChange: (value) => untyped(value, true),
   },
   view: (select) => select.root(h.div),
 })
 const fromItemsAndStrings = Select(h, {
   props: {
     items: [{ value: "red" as const, label: "Red" }, "blue"],
-    onValueChange: (value) => value === "blue",
+    onValueChange: (value) => untyped(value, true),
   },
   view: (select) => select.root(h.div),
 })
 const fromItemsWithProps = Select(h, {
-  props: { items: [{ value: "red", label: "Red", swatch: "#f00" }] },
+  props: {
+    items: [
+      { value: "red", label: "Red", swatch: "#f00" },
+      { type: "group", items: [{ value: "blue", label: "Blue", swatch: "#00f" }] },
+    ],
+    onValueChange: (value) => untyped(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+const fromGroupsVariable = Select(h, {
+  props: {
+    items: groups,
+    onValueChange: (value) => untyped(value, true),
+  },
+  view: (select) => select.root(h.div),
+})
+const fromReadonlyInside = Select(h, {
+  props: {
+    items: [
+      { value: "red", label: "Red", keywords },
+      { type: "group", items: keywords },
+    ],
+    onValueChange: (value) => untyped(value, true),
+  },
   view: (select) => select.root(h.div),
 })
 
@@ -175,9 +202,11 @@ export {
   emittedOpen,
   fromDefault,
   fromGroupOfStrings,
+  fromGroupsVariable,
   fromItems,
   fromItemsAndStrings,
   fromItemsWithProps,
+  fromReadonlyInside,
   fromLiterals,
   fromValue,
   fromVariable,

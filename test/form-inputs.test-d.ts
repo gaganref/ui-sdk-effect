@@ -45,6 +45,18 @@ const wrapped = Select(h, {
     ),
 })
 exactly<typeof wrapped, View.Child<"picked", never>>(wrapped, true)
+// So is one that builds another element around the part's.
+const boxed = Select(h, {
+  view: (select) =>
+    contents(h).children(
+      ...formInputs(h, {
+        ...select,
+        formInput: (element: typeof h.textarea) =>
+          h.div.children(select.formInput(element)),
+      })
+    ),
+})
+exactly<typeof boxed, View.Child<"picked", never>>(boxed, true)
 
 const combobox = Combobox(h, {
   view: (combobox) =>
@@ -61,4 +73,4 @@ const listbox = Listbox(h, {
 })
 exactly<typeof listbox, View.Child<"picked", never>>(listbox, true)
 
-export { combobox, listbox, select, wrapped }
+export { boxed, combobox, listbox, select, wrapped }
