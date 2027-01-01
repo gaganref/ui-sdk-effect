@@ -49,15 +49,6 @@ function menuOptions() {
   }
 }
 
-// ?sr loads a virtual screen reader that records what would be announced.
-async function loadScreenReader() {
-  if (!new URLSearchParams(location.search).has("sr")) {
-    return
-  }
-  const { virtual } = await import("@guidepup/virtual-screen-reader")
-  ;(window as unknown as { virtual: typeof virtual }).virtual = virtual
-}
-
 // Tabs options a spec can set through the URL: ?activation=manual&orientation=vertical.
 // ?default=none renders without a default value, ?keep-mounted keeps hidden panels,
 // ?cancel=<value> cancels changes to that value.
@@ -251,7 +242,6 @@ export {
   collapsibleOptions,
   formatShortcut,
   indicatorOptions,
-  loadScreenReader,
   menuOptions,
   ratingOptions,
   segmentedControlOptions,

@@ -333,8 +333,6 @@
     "effect": "^4.2.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.13.0",
-    "@guidepup/virtual-screen-reader": "0.33.0",
     "@playwright/test": "1.63.0",
     "@types/node": "^26.6.4",
     "@ui-sdk/core": "0.1.0-beta.24",

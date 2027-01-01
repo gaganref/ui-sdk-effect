@@ -10,7 +10,5 @@
     "playground/src/fixtures/*/effect*.ts",
     "playground/src/effect",
     "playground/src/ssr/effect*.ts"
-  ],
-  // It uses h.keepAlive, which effect 4.2.0 doesn't have; its specs are fixme.
-  "exclude": ["playground/src/fixtures/cached-page/effect.ts"]
+  ]
 }

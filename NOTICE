@@ -11,14 +11,10 @@ fork.
 UI SDK, the project that fork is based on, is
 https://github.com/vercel-labs/ui, Copyright 2026 Vercel, Inc.
 
-These files are copied from vercel-labs/ui at tag @ui-sdk/core@0.1.0-beta.24
-(commit 8285d3442736d1a6d26a31c2f34d5672a5e254be), with their imports changed
+This file is copied from vercel-labs/ui at tag @ui-sdk/core@0.1.0-beta.24
+(commit 8285d3442736d1a6d26a31c2f34d5672a5e254be), with its imports changed
 to @ui-sdk/core's public entries:
 
-  test/core/after-mount.ts        from packages/core/test/after-mount.ts
-  test/core/after-mount.cases.ts  from packages/core/test/after-mount.cases.ts
-  test/core/testing/markup.ts     from packages/core/src/testing/markup.ts
-  test/core/testing/schema.ts     from packages/core/src/testing/schema.ts
   test/perf/budgets.ts            two entries of tests/perf/budgets.ts
 
 scripts/build.mjs is adapted from scripts/build in vercel-labs/ui.
@@ -29,32 +25,15 @@ The browser harness in e2e/ is copied from the same fork commit
   e2e/tests/<path>       from tests/<path>
   e2e/playground/<path>  from apps/playground/<path>
 
-Only the files the effect, effect-data, effect-ssr and effect-sheet
-Playwright projects load are copied:
-
-  tests/specs/              the spec files those projects run, 331 of the
-                            332 (agent.rules.spec.ts is left out), and
-                            every *.helpers.ts
-  tests/fixtures/           every file but agent-reach.ts
-  tests/perf/               budgets.ts, drag.ts, init.ts, leaks.ts
-  tests/                    fixtures.ts, fixture-files.ts, css.d.ts,
-                            playwright.config.ts
-  apps/playground/          index.html, ssr-plugin.ts, vite.config.ts
-  apps/playground/src/      main.ts, index.ts, index.css, effect/mount.ts,
-                            ssr/effect.ts, ssr/effect-hydrate.ts
-  apps/playground/src/fixtures/<name>/
-                            effect.ts, effect-ssr.ts and effect-data.ts,
-                            plus dialog/shared.ts, dialog-patterns/shared.ts,
-                            toast/shared.ts and menu-cases/data.ts
+Only what the dialog and shadow-guard specs load is kept. The
+shadow-guard spec and fixture were written in this repository.
 
 Imports of @ui-sdk/effect became @gaganref/ui-sdk-effect, and imports of
 @effect/ui became effect/ui. playwright.config.ts keeps only the Effect
 projects. vite.config.ts and ssr-plugin.ts keep only what Effect needs.
 main.ts loads core's modules from the @ui-sdk/core build in node_modules
 instead of core's source, and drops the Solid setup. index.ts lists Effect
-fixtures. fixture-files.ts and fixtures/toast/shared.ts point at the new
-paths. Five spec files mark the Effect runs that fail at that commit,
-each with its reason. playwright.config.ts retries every run twice.
+fixtures. fixture-files.ts only checks that a fixture exists.
 
 Changes made in this repository are recorded in its git history, starting
 from an unedited import of the fork's folder.

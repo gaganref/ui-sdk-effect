@@ -97,7 +97,11 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 
 - `pnpm test` runs the unit suite in happy-dom and on the server, from `src`.
 - `pnpm test:install` packs the package, installs it in a fresh app outside the repo with strict peers, typechecks every export under NodeNext and bundler resolution, and runs Select, Menu and DatePicker there.
-- `pnpm test:browser` builds the package and runs the fork's Playwright specs in Chromium against `dist`, through the package's `exports` map.
+- `pnpm test:browser` builds the package and runs two Playwright specs in Chromium against `dist`: a dialog's focus, keys and exit, and the disabled-press guard in a shadow root.
+
+These tests cover what the adapter itself can get wrong. UI SDK tests its own behavior. Prefer a disposable check for a question about one change, and keep a test only for a harmful mistake the others would miss.
+
+To follow a new `@ui-sdk/core`, run the fork's own suite from the commit you port, against this package, without committing it. The full harness it needs is in this repository's history at `6e34504`, in `e2e/` and `test/`. Its TokenInput specs press Control+End, so some fail on a Mac and pass on Linux.
 
 `pnpm typecheck` checks `src` and the type tests, and `pnpm typecheck:e2e` checks the browser fixtures against `dist`.
 
@@ -107,4 +111,4 @@ Each release: open a pull request that bumps `version` in `package.json`, since 
 
 Publishing uses npm trusted publishing, with no token. The trusted publisher on npm is registered for workflow `ci.yml` and environment `npm`, and the `npm` environment only accepts `main`.
 
-`main` requires a pull request and the 11 CI checks, which its ruleset lists by name: `Typecheck, test, build and install` and `Browser specs (1/10)` to `Browser specs (10/10)`. A change to the number of browser shards needs the ruleset updated too.
+`main` requires a pull request and two CI checks, which its ruleset lists by name: `Typecheck, test, build and install` and `Browser specs`. Renaming a job needs the ruleset updated too.
