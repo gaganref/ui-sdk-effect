@@ -96,7 +96,7 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 
 - `pnpm test` runs the unit suite in happy-dom and on the server, from `src`.
 - `pnpm test:install` packs the package, installs it in a fresh app outside the repo with strict peers, typechecks every export under NodeNext and bundler resolution, and runs Select, Menu and DatePicker there.
-- `pnpm test:browser` builds the package and runs two Playwright specs in Chromium against `dist`: a dialog's focus, keys and exit, and the disabled-press guard in a shadow root.
+- `pnpm test:browser` builds the package and runs three Playwright specs in Chromium against `dist`: a dialog's focus, keys and exit, the disabled-press guard in a shadow root, and a server-rendered TokenInput keeping its content when it hydrates.
 
 These tests cover what the adapter itself can get wrong. UI SDK tests its own behavior. Prefer a disposable check for a question about one change, and keep a test only for a harmful mistake the others would miss.
 
