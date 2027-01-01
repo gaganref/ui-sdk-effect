@@ -24,6 +24,8 @@ type OverlayHostToastProps = {
   maxVisible?: number
   expanded?: boolean
   shortcut?: string | null
+  pauseOnHover?: boolean
+  pauseOnWindowBlur?: boolean
   [attribute: string]: unknown
 }
 
@@ -74,6 +76,8 @@ const regionOptions = new Set([
   "maxVisible",
   "expanded",
   "shortcut",
+  "pauseOnHover",
+  "pauseOnWindowBlur",
   "pendingAnnouncement",
   "debug",
 ])

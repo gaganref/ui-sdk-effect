@@ -173,11 +173,11 @@ importers:
         specifier: ^26.6.4
         version: 26.6.11
       '@ui-sdk/core':
-        specifier: 0.1.0-beta.24
-        version: 0.1.0-beta.24
+        specifier: 0.1.0-beta.26
+        version: 0.1.0-beta.26
       effect:
-        specifier: 4.2.0
-        version: 4.2.0
+        specifier: 4.2.3
+        version: 4.2.3
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -393,8 +393,8 @@ packages:
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
-  '@ui-sdk/core@0.1.0-beta.24':
-    resolution: {integrity: sha512-TuWtM1As1YzkciHUqEgdNho7KbhPYa23LDHAHZTc+Yo+epnKhEYP9EHJxHJaBc0DNqzkAueF+cnNnWSebCIKTQ==}
+  '@ui-sdk/core@0.1.0-beta.26':
+    resolution: {integrity: sha512-VP0AQxU2PBtFuVSXFUew4p80KVy0HuQY9rDKTgqO6C3ipRDeVSEsG7gX/nT3pJmm0Lb0ecXF6aJnURHsvcUuqw==}
 
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
@@ -440,8 +440,8 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
-  effect@4.2.0:
-    resolution: {integrity: sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ==}
+  effect@4.2.3:
+    resolution: {integrity: sha512-2PnV/2Esh4NoB315HaDO9XCQDoSOkIXjfcUXbdLfM+or8GG0qfKZD34Kk15t10nbotUvYfj1dbz2RgvWFs/XiA==}
 
   entities@7.0.1:
     resolution: {integrity: sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==}
@@ -942,7 +942,7 @@ snapshots:
     dependencies:
       '@types/node': 26.6.11
 
-  '@ui-sdk/core@0.1.0-beta.24': {}
+  '@ui-sdk/core@0.1.0-beta.26': {}
 
   '@vitest/mocker@5.1.2(vite@8.4.1(@types/node@26.6.11))':
     dependencies:
@@ -983,7 +983,7 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
-  effect@4.2.0: {}
+  effect@4.2.3: {}
 
   entities@7.0.1: {}
 

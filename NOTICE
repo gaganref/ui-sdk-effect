@@ -6,7 +6,8 @@ licensed under the Apache License, Version 2.0 (see LICENSE).
 The adapter (src/ and test/) comes from packages/effect in
 https://github.com/Saissaken/ui, branch effect-ui-adapter, commit
 f30939a15da4c8016f31934ad13fd47f48d64c31, written by the authors of that
-fork.
+fork. Its later changes are ported up to commit
+d8270b65adeb9830dd4cac52c0362e9bddd59b8c.
 
 UI SDK, the project that fork is based on, is
 https://github.com/vercel-labs/ui, Copyright 2026 Vercel, Inc.

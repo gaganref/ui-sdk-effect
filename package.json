@@ -253,6 +253,10 @@
       "types": "./dist/slider.d.ts",
       "default": "./dist/slider.js"
     },
+    "./stepper": {
+      "types": "./dist/stepper.d.ts",
+      "default": "./dist/stepper.js"
+    },
     "./switch": {
       "types": "./dist/switch.d.ts",
       "default": "./dist/switch.js"
@@ -329,14 +333,14 @@
     "test:browser": "pnpm build && playwright test -c e2e/tests/playwright.config.ts"
   },
   "peerDependencies": {
-    "@ui-sdk/core": "0.1.0-beta.24",
-    "effect": "^4.2.0"
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "effect": "~4.2.3"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@types/node": "^26.6.4",
-    "@ui-sdk/core": "0.1.0-beta.24",
-    "effect": "4.2.0",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "effect": "4.2.3",
     "happy-dom": "^21.0.4",
     "jsdom": "^30.1.3",
     "typescript": "~5.9.3",
