@@ -2,6 +2,7 @@ import { menu } from "@ui-sdk/core/menu"
 import { createConnected, createParts } from "./create-parts"
 
 import {
+  menuArrow as coreMenuArrow,
   menuCheckable as coreMenuCheckable,
   menuContextTrigger as coreMenuContextTrigger,
   menuItemIcons as coreMenuItemIcons,
@@ -14,7 +15,7 @@ import {
  * optional features, so a menu without them ships none of their code:
  * `menuContextTrigger` adds `contextTrigger`, `menuCheckable` adds
  * `checkboxItem`, `radioGroup`, `radioItem` and `itemIndicator`, and
- * `menuItemIcons` adds `itemIcon`. Render the
+ * `menuItemIcons` adds `itemIcon`, and `menuArrow` adds `arrow`. Render the
  * content while `present("content")`. A submenu is a `Menu` inside the
  * content, given the menu's `api` as its `parent`: its `trigger` is the item
  * that opens it. A group's label takes the group's `id` as its `group`, and a
@@ -42,6 +43,7 @@ const Menu = /* @__PURE__ */ createParts(
       "radio-item": "div",
       "item-indicator": "span",
       "item-icon": "span",
+      arrow: "div",
     },
   }
 )
@@ -73,10 +75,18 @@ const menuContextTrigger: typeof coreMenuContextTrigger = coreMenuContextTrigger
  */
 const menuItemIcons: typeof coreMenuItemIcons = coreMenuItemIcons
 
+/**
+ * Adds the `arrow` part, which points at the trigger from the side the menu
+ * landed on, through `Menu.with(menuArrow)`. It isn't present in a sheet.
+ * @experimental
+ */
+const menuArrow: typeof coreMenuArrow = coreMenuArrow
+
 export { createMenuController } from "@ui-sdk/core/menu"
 export type {
   MenuActionDetails,
   MenuApi,
+  MenuArrowState,
   MenuCheckboxItemProps,
   MenuCheckboxItemState,
   MenuCheckedChangeDetails,
@@ -112,4 +122,11 @@ export type {
   MenuValueChangeReason,
 } from "@ui-sdk/core/menu"
 
-export { ConnectedMenu, Menu, menuCheckable, menuContextTrigger, menuItemIcons }
+export {
+  ConnectedMenu,
+  Menu,
+  menuArrow,
+  menuCheckable,
+  menuContextTrigger,
+  menuItemIcons,
+}

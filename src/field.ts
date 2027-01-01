@@ -30,6 +30,9 @@ const Field = /* @__PURE__ */ createParts(
   // the control stays that part for styling.
   {
     yieldTo: { control: ["data-slot"] },
+    // A label the control renders itself, like a read-only rating's score,
+    // doesn't keep the field's label off it. The author's does.
+    overParts: { control: ["aria-label"] },
     madeValue: ["description", "error"],
     native: {
       control: (_props, options, tag) => ({

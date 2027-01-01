@@ -86,27 +86,21 @@ const Custom = Html.component({
     ),
 })
 
-// Fails in Effect UI: on an element that also holds a part's mount, a dropped
-// author mount is never detached. What shows without it is read, then the
-// mount comes back, since a mount left running keeps the app from closing.
-it.fails(
-  "tokens a token input starts with show only what the render function renders, or their label without it",
-  () =>
-    mounted(Custom, (app) =>
-      Effect.gen(function* () {
-        const toggle = app.querySelector<HTMLElement>(".toggle")!
-        const tokens = () =>
-          document.querySelectorAll("[data-slot='token-input-token']").length
-        expect(hosts()).toEqual(["routes.ts file"])
-        expect(tokens()).toBe(1)
-        toggle.click()
-        yield* tick
-        const without = { hosts: hosts(), tokens: tokens() }
-        toggle.click()
-        yield* tick
-        expect(hosts()).toEqual(["routes.ts file"])
-        expect(tokens()).toBe(1)
-        expect(without).toEqual({ hosts: ["routes.ts file"], tokens: 0 })
-      })
-    )
-)
+it("tokens a token input starts with show only what the render function renders, or their label without it", () =>
+  mounted(Custom, (app) =>
+    Effect.gen(function* () {
+      const toggle = app.querySelector<HTMLElement>(".toggle")!
+      const tokens = () =>
+        document.querySelectorAll("[data-slot='token-input-token']").length
+      expect(hosts()).toEqual(["routes.ts file"])
+      expect(tokens()).toBe(1)
+      toggle.click()
+      yield* tick
+      const without = { hosts: hosts(), tokens: tokens() }
+      toggle.click()
+      yield* tick
+      expect(hosts()).toEqual(["routes.ts file"])
+      expect(tokens()).toBe(1)
+      expect(without).toEqual({ hosts: ["routes.ts file"], tokens: 0 })
+    })
+  ))

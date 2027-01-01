@@ -2,13 +2,20 @@ import { select } from "@ui-sdk/core/select"
 import { createConnected, createParts } from "./create-parts"
 
 import {
+  selectArrow,
+  selectClear,
+  selectEmpty,
   selectItemIcons as coreSelectItemIcons,
+  selectItemIndicator,
+  selectItemText,
+  selectSearch,
   selectSelectAll as coreSelectSelectAll,
+  selectStatus,
 } from "@ui-sdk/core/renderer"
 
 /**
  * Picks one value, or several with `multiple`, from a list in a popup.
- * Its `view` gets the parts: `root`, `label`, `trigger`, `value`, `content`, `viewport`, `list`, `input`, `item`, `itemText`, `itemIndicator`, `group`, `groupLabel`, `separator`, `empty`, `status`, `clear`, `arrow`, `formInput` and `valueInput`.
+ * Its `view` gets the parts: `root`, `label`, `trigger`, `value`, `content`, `viewport`, `list`, `input`, `item`, `itemText`, `itemIndicator`, `group`, `groupLabel`, `separator`, `empty`, `status`, `clear`, `arrow`, `scrollUpArrow`, `scrollDownArrow`, `formInput` and `valueInput`.
  * `Select.with(...)` adds the parts of optional features, so a select
  * without them ships none of their code: `selectItemIcons` adds `itemIcon`
  * and `valueIcon`, and `selectSelectAll` adds `selectAll`.
@@ -38,11 +45,23 @@ const Select = /* @__PURE__ */ createParts(
     status: "div",
     clear: "button",
     arrow: "div",
+    "scroll-up-arrow": "div",
+    "scroll-down-arrow": "div",
     "form-input": "input",
     "value-input": "input",
   },
   {
     ownKey: ["viewport"],
+    // These parts load the first time one renders.
+    features: [
+      selectArrow,
+      selectClear,
+      selectEmpty,
+      selectItemIndicator,
+      selectItemText,
+      selectSearch,
+      selectStatus,
+    ],
     optional: {
       "item-icon": "span",
       "value-icon": "span",
@@ -93,7 +112,9 @@ export type {
   SelectController,
   SelectDismissReason,
   SelectEmptyState,
+  SelectFinalFocus,
   SelectInputState,
+  SelectInitialFocus,
   SelectItemIconProps,
   SelectItemIconState,
   SelectItemIndicatorProps,
@@ -104,6 +125,7 @@ export type {
   SelectOpenChangeReason,
   SelectOptions,
   SelectPrimitive,
+  SelectSharedOptions,
   SelectQueryChangeReason,
   SelectSelectAllState,
   SelectStatusState,

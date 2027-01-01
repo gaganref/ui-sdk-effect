@@ -1,4 +1,5 @@
 import { tooltip } from "@ui-sdk/core/tooltip"
+import { tooltipArrow, tooltipShortcut } from "@ui-sdk/core/renderer"
 import { createConnected, createParts } from "./create-parts"
 
 /**
@@ -16,7 +17,11 @@ const Tooltip = /* @__PURE__ */ createParts(
   },
   // On another component's trigger, like a popover's, the trigger keeps that
   // part's `data-slot`.
-  { yieldTo: { trigger: ["data-slot"] } }
+  {
+    yieldTo: { trigger: ["data-slot"] },
+    // The arrow and shortcut load the first time one renders.
+    features: [tooltipArrow, tooltipShortcut],
+  }
 )
 
 /**
@@ -24,10 +29,11 @@ const Tooltip = /* @__PURE__ */ createParts(
  * through the tooltip's `controller`. Until the tooltip mounts, the trigger is a plain button.
  * @experimental
  */
-const ConnectedTooltip = /* @__PURE__ */ createConnected(tooltip, {
-  trigger: { type: "button" },
-  shortcut: {},
-})
+const ConnectedTooltip = /* @__PURE__ */ createConnected(
+  tooltip,
+  { trigger: { type: "button" }, shortcut: {} },
+  { features: [tooltipShortcut] }
+)
 
 export { createTooltipController } from "@ui-sdk/core/tooltip"
 export type {

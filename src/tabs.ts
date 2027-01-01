@@ -1,4 +1,5 @@
 import { tabs } from "@ui-sdk/core/tabs"
+import { tabsIndicator, tabsItemIcons } from "@ui-sdk/core/renderer"
 import { createParts } from "./create-parts"
 
 /**
@@ -6,14 +7,19 @@ import { createParts } from "./create-parts"
  * `root`, `list`, `tab`, `tabIcon`, `indicator` and `panel`.
  * @experimental
  */
-const Tabs = /* @__PURE__ */ createParts(tabs, {
-  root: "div",
-  list: "div",
-  tab: "button",
-  "tab-icon": "span",
-  indicator: "span",
-  panel: "div",
-})
+const Tabs = /* @__PURE__ */ createParts(
+  tabs,
+  {
+    root: "div",
+    list: "div",
+    tab: "button",
+    "tab-icon": "span",
+    indicator: "span",
+    panel: "div",
+  },
+  // The icon and indicator load the first time one renders.
+  { features: [tabsIndicator, tabsItemIcons] }
+)
 
 export { createTabsController } from "@ui-sdk/core/tabs"
 export type {

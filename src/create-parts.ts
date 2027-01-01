@@ -6,6 +6,7 @@ import type {
   ListData,
   OptionsOf,
   Part,
+  PartAttributes,
   Primitive,
   PrimitiveInstance,
   PropSpec,
@@ -18,6 +19,7 @@ import {
   attrs as partAttrs,
   directNames,
   handlers as partHandlers,
+  isButtonType,
   keep,
   noteEarlyText,
   partState,
@@ -33,6 +35,7 @@ import {
   selectedKeys,
   subscribe,
   takeOwnId,
+  takesButtonType,
   unwatched,
   yieldToAuthor,
 } from "@ui-sdk/core/renderer"
@@ -451,6 +454,102 @@ const Opaque = Schema.declare(
   { identifier: "UiSdk.Options" }
 )
 
+// What `PartAttributesProvider` gives the parts of each primitive below it,
+// with what the providers above it give. Its module sets `givenAttrs`, so a
+// page that never renders one ships none of that code.
+type Given = ReadonlyMap<Primitive, PartAttributes>
+const PartAttributesKey = Component.sharedKey({
+  name: "PartAttributesProvider",
+  schema: Schema.declare((value): value is Given => value instanceof Map, {
+    identifier: "UiSdk.PartAttributes",
+  }),
+})
+let givenAttrs:
+  ((given: PartAttributes, slot: string) => Record<string, string>) | undefined
+const startGiving = (next: NonNullable<typeof givenAttrs>) =>
+  void (givenAttrs ??= next)
+// The function around each root, which a part connected through its
+// controller, like a trigger outside it, takes too.
+const givenTo = new WeakMap<PrimitiveInstance, PartAttributes>()
+
+/**
+ * The author's attributes with what the function around the root gives a
+ * part: its classes after the author's, its style declarations after
+ * theirs, and the rest over theirs, as core writes them in Angular and web
+ * components. The part's own attributes then go over them as usual.
+ */
+function withGiven(
+  author: Readonly<Record<string, string>>,
+  given: PartAttributes | undefined,
+  slot: string
+) {
+  const attrs = given && givenAttrs?.(given, slot)
+  if (!attrs || Object.keys(attrs).length === 0) {
+    return author
+  }
+  const result: Record<string, string> = { ...author, ...attrs }
+  if (author.class != null && attrs.class != null) {
+    result.class = `${author.class} ${attrs.class}`
+  }
+  if (author.style != null && attrs.style != null) {
+    result.style = `${author.style.replace(/;?\s*$/, ";")}${attrs.style}`
+  }
+  return result
+}
+
+// What the function gave an element beside its author's own attributes,
+// which Effect UI writes only when they're in what the part hands it.
+function givenOnly(
+  author: Readonly<Record<string, string>>,
+  merged: Readonly<Record<string, string>>
+) {
+  const result: Record<string, string> = {}
+  if (merged === author) {
+    return result
+  }
+  for (const name in merged) {
+    if (merged[name] !== author[name]) {
+      result[name] = merged[name]!
+    }
+  }
+  return result
+}
+
+// The attributes parts wrote on an element, by the builder's attribute record,
+// so a part that shares the element tells them from its author's.
+const partWritten = new WeakMap<object, ReadonlySet<string>>()
+
+/** Records what a part added to `node`, beside what parts before it wrote. */
+function written<B extends { readonly elementAttrs: object }>(
+  node: B,
+  author: Readonly<Record<string, string>>,
+  attrs: Readonly<Record<string, string | undefined>>,
+  before: ReadonlySet<string> | undefined
+) {
+  const names = new Set(before)
+  for (const name in attrs) {
+    if (attrs[name] !== undefined && author[name] == null) {
+      names.add(name)
+    }
+  }
+  if (names.size > 0 && node.elementAttrs !== (author as object)) {
+    partWritten.set(node.elementAttrs, names)
+  }
+  return node
+}
+
+/** Of what parts wrote on an element, the attributes `over` says aren't the author's. */
+function madeOf(
+  made: ReadonlySet<string> | undefined,
+  over: ReadonlyArray<string> | undefined
+) {
+  if (!made || !over) {
+    return undefined
+  }
+  const names = new Set(over.filter((name) => made.has(name)))
+  return names.size > 0 ? names : undefined
+}
+
 // What an element of a part rendered with: the author's attributes, the
 // native ones the slot adds, the part's props, and all its attributes. The
 // render fills it as it builds the element.
@@ -461,6 +560,10 @@ type Shown = {
   attrs: Readonly<Record<string, unknown>>
   // Attributes the slot leaves to the part it shares its element with.
   yielded?: ReadonlyArray<string> | undefined
+  // Attributes another part on the element wrote, which aren't the author's.
+  made?: ReadonlySet<string> | undefined
+  // The style Effect UI was given as the element's property, in the browser.
+  style?: string | undefined
 }
 
 const sameRecord = (
@@ -493,6 +596,7 @@ const BindArgs = Schema.Struct({
     Schema.overrideToEquivalence(
       () => (a: Shown, b: Shown) =>
         sameRecord(a.attrs, b.attrs) &&
+        a.style === b.style &&
         sameRecord(a.author, b.author) &&
         sameRecord(a.native, b.native) &&
         sameRecord(a.props, b.props)
@@ -504,7 +608,12 @@ const BindArgs = Schema.Struct({
 const attrsNow = (part: Part, shown: Shown) => ({
   ...shown.author,
   ...shown.native,
-  ...mergeAttrs(shown.author, partAttrs(part, shown.props), shown.yielded),
+  ...mergeAttrs(
+    shown.author,
+    partAttrs(part, shown.props),
+    shown.yielded,
+    shown.made
+  ),
 })
 
 // A URL's scheme as Effect UI's renderer reads it, ignoring ASCII controls and
@@ -531,9 +640,11 @@ const urlNames = new Set([
 ])
 
 let scratch: CSSStyleDeclaration | undefined
+let scratchNext: CSSStyleDeclaration | undefined
 
-// Writes one attribute as Effect UI's renderer would. A style keeps the
-// properties others set on the element since `previous`, like an animation's.
+// Writes one attribute as Effect UI's renderer would. A style goes on by
+// property, which a policy without `style-src-attr` allows, as the other
+// frameworks write it, keeping what others set since `previous`.
 function writeAttr(
   el: HTMLElement,
   name: string,
@@ -545,7 +656,7 @@ function writeAttr(
     text !== undefined && urlNames.has(name) && scriptUrl(text)
       ? undefined
       : text
-  if (name !== "style" || el.style === undefined || el.style.length === 0) {
+  if (name !== "style" || el.style === undefined) {
     if (safe === undefined) {
       el.removeAttribute(name)
     } else {
@@ -555,27 +666,52 @@ function writeAttr(
   }
   const style = el.style
   const before = (scratch ??= document.createElement("div").style)
+  const after = (scratchNext ??= document.createElement("div").style)
   before.cssText = previous === undefined ? "" : String(previous)
-  const kept: Array<string> = []
-  for (let index = 0; index < style.length; index++) {
-    const property = style[index]!
-    const own = style.getPropertyValue(property)
-    const priority = style.getPropertyPriority(property)
+  after.cssText = safe ?? ""
+  for (let index = 0; index < before.length; index++) {
+    const property = before[index]!
     if (
-      own !== before.getPropertyValue(property) ||
-      priority !== before.getPropertyPriority(property)
+      after.getPropertyValue(property) === "" &&
+      style.getPropertyValue(property) === before.getPropertyValue(property)
     ) {
-      kept.push(property, own, priority)
+      style.removeProperty(property)
     }
   }
-  if (safe === undefined) {
-    el.removeAttribute("style")
-  } else {
-    el.setAttribute("style", safe)
+  for (let index = 0; index < after.length; index++) {
+    const property = after[index]!
+    style.setProperty(
+      property,
+      after.getPropertyValue(property),
+      after.getPropertyPriority(property)
+    )
   }
-  for (let index = 0; index < kept.length; index += 3) {
-    style.setProperty(kept[index]!, kept[index + 1]!, kept[index + 2])
+}
+
+// In the browser Effect UI gets a part's style as the `style` property, for
+// that policy. Setting it drops what core wrote, so it only ever gets the
+// first one, and `keepAttrs` writes the changes. The server writes it.
+const madeWith = new WeakMap<Part, Map<string, string | undefined>>()
+function handStyle(
+  part: Part,
+  key: string,
+  attrs: Record<string, string | undefined>
+) {
+  if (typeof document === "undefined") {
+    return undefined
   }
+  let made = madeWith.get(part)
+  if (!made) {
+    madeWith.set(part, (made = new Map()))
+  }
+  if (!made.has(key)) {
+    made.set(key, attrs.style)
+  }
+  const style = made.get(key)
+  if (style !== undefined) {
+    attrs.style = undefined
+  }
+  return style
 }
 
 // A new text field shows its value from the attribute, with the caret at the
@@ -631,13 +767,28 @@ function withText<B extends View.ElementBuilder<any, any, any, any>>(
   return typeof document === "undefined" ? filled.prop("value", value) : filled
 }
 
+// Gives Effect UI a part's style as the element's property, from `handStyle`.
+const withStyle = <B extends { prop(name: string, value: unknown): B }>(
+  node: B,
+  style: string | undefined
+) => (style === undefined ? node : node.prop("style", style))
+
 // Keeps an element's part attributes current as its part changes, as other
 // frameworks do without a render. A render that changes them writes them too,
 // and this goes on from what the render left on the element.
 function keepAttrs(el: HTMLElement, part: Part, shown: Shown) {
   let current = { part, shown }
   let onElement: Record<string, unknown> = { ...shown.attrs }
+  // A style given as the property is the one the element was first made
+  // with, which may be older than this render's.
+  if (shown.style !== undefined && shown.style !== shown.attrs.style) {
+    writeAttr(el, "style", shown.attrs.style, shown.style)
+  }
   const sync = () => {
+    // A part that's no longer present keeps what it has until the view
+    // drops its element, like the ending style of an exit that just ended.
+    const leaving = !isPresent(current.part)
+    const kept: Record<string, unknown> = {}
     const now = attrsNow(current.part, current.shown)
     // A textarea's value is its text, which core writes once bound.
     const skip = [
@@ -649,7 +800,14 @@ function keepAttrs(el: HTMLElement, part: Part, shown: Shown) {
       ...Object.keys(now),
     ])) {
       const value = (now as Record<string, unknown>)[name]
-      if (skip.includes(name) || Object.is(value, onElement[name])) {
+      if (
+        skip.includes(name) ||
+        Object.is(value, onElement[name]) ||
+        (leaving && value === undefined)
+      ) {
+        if (leaving && value === undefined) {
+          kept[name] = onElement[name]
+        }
         continue
       }
       writeAttr(el, name, value, onElement[name])
@@ -657,7 +815,7 @@ function keepAttrs(el: HTMLElement, part: Part, shown: Shown) {
         followValue(el, value, onElement[name])
       }
     }
-    onElement = now
+    onElement = { ...now, ...kept }
   }
   const listen = () =>
     hear(current.part, (liveOnly) => {
@@ -668,19 +826,26 @@ function keepAttrs(el: HTMLElement, part: Part, shown: Shown) {
   let unsubscribe = listen()
   return {
     // A render built the element again: it wrote the attributes that
-    // changed between its renders, and the element keeps the rest.
+    // changed between its renders, and the element keeps the rest. A style
+    // given as the property it wrote only when that changed.
     rendered(part: Part, next: Shown) {
       const before = current.shown.attrs
       for (const name of new Set([
         ...Object.keys(before),
         ...Object.keys(next.attrs),
       ])) {
+        if (name === "style" && next.style !== undefined) {
+          continue
+        }
         if (!Object.is(before[name], next.attrs[name])) {
           if (name === "value") {
             followValue(el, next.attrs[name], onElement[name])
           }
           onElement[name] = next.attrs[name]
         }
+      }
+      if (next.style !== undefined && next.style !== current.shown.style) {
+        onElement.style = next.style
       }
       const resubscribe =
         part !== current.part || selectedKeys(part) !== hubs.get(part)?.selected
@@ -791,6 +956,48 @@ function guardDisabled(el: HTMLElement) {
   }
 }
 
+// What a popup's api has, from its controller, that closes it as core does.
+type PopupApi = {
+  close: (options: {
+    reason: string
+    event: Event
+    returnValue?: string
+  }) => boolean
+  getPayload: () => unknown
+}
+const isPopup = (api: unknown): api is PopupApi =>
+  typeof (api as PopupApi | undefined)?.close === "function" &&
+  typeof (api as PopupApi | undefined)?.getPayload === "function"
+
+// Effect UI's host cancels every `method="dialog"` submit, and core leaves a
+// popup open on a cancelled one, so the innermost popup's content closes on
+// it here, before core, as core does for one that goes through.
+const dialogSubmits = new WeakSet<Event>()
+function closeOnDialogSubmit(el: HTMLElement, part: () => Part) {
+  const onSubmit = (event: Event) => {
+    const { slot, api } = part()
+    if (slot !== "content" || !isPopup(api) || dialogSubmits.has(event)) {
+      return
+    }
+    dialogSubmits.add(event)
+    const form = event.target as HTMLFormElement
+    const submitter = (event as SubmitEvent)
+      .submitter as HTMLButtonElement | null
+    const method =
+      submitter?.getAttribute("formmethod") ?? form.getAttribute("method")
+    if (!event.defaultPrevented || method?.toLowerCase() !== "dialog") {
+      return
+    }
+    api.close({
+      reason: "close-press",
+      event,
+      returnValue: submitter?.value || undefined,
+    })
+  }
+  el.addEventListener("submit", onSubmit)
+  return () => el.removeEventListener("submit", onSubmit)
+}
+
 // The server's content of an element the core fills once bound, taken out
 // before hydration matches the element and put back for the core to read.
 const served = new WeakMap<Element, ReadonlyArray<Node>>()
@@ -839,6 +1046,7 @@ const BindPart = Mount.makeStream(
           let unlisten = listen(args.part, el)
           const attrs = keepAttrs(el, args.part, args.shown)
           const unguard = guardDisabled(el)
+          const unlistenSubmit = closeOnDialogSubmit(el, () => current)
           caretAtEnd(el)
           // A kept child's nodes mount before they're back in the page, and a
           // browser shows a popover only once it's there, so binding waits.
@@ -874,6 +1082,7 @@ const BindPart = Mount.makeStream(
             cancelAnimationFrame(waiting)
             unlisten()
             unguard()
+            unlistenSubmit()
             attrs.release()
             if (placed) {
               unbindFrom(current, el)
@@ -950,9 +1159,17 @@ function renderedKey(slot: string, props?: Record<string, unknown>) {
 function mergeAttrs(
   author: Readonly<Record<string, string>>,
   attrs: Attrs,
-  yielded?: ReadonlyArray<string>
+  yielded?: ReadonlyArray<string>,
+  made?: ReadonlySet<string>
 ) {
-  const own = yieldToAuthor(attrs, (name) => author[name] != null)
+  // Another part's attribute on a shared element isn't the author's, like a
+  // read-only rating's score as a field's control: the field's label still
+  // names it, as in the other adapters.
+  const own = yieldToAuthor(
+    attrs,
+    (name) => author[name] != null && !made?.has(name),
+    (name) => author[name]
+  )
   const result: Record<string, string | undefined> = {}
   for (const name in own) {
     const value = own[name]
@@ -1379,6 +1596,14 @@ type PartsOptions = {
     readonly [slot: string]: ReadonlyArray<string>
   }
   /**
+   * Attributes another part on a slot's shared element writes that don't
+   * count as the author's, like a read-only rating's `aria-label` on a
+   * field's control, which the field's label still names.
+   */
+  readonly overParts?: {
+    readonly [slot: string]: ReadonlyArray<string>
+  }
+  /**
    * What a slot's element holds in a server render, for one the core fills
    * once bound, like a token input's editor. The client keeps that markup
    * for the core to read.
@@ -1649,6 +1874,7 @@ function createParts<
     model: CoreModel,
     message: CoreMessage,
     events: Events,
+    reads: { given: { provider: PartAttributesKey, optional: true } },
   }).make({
     init: () => ({ version: 0, core: new Core() }),
     update: ($, message) =>
@@ -1716,6 +1942,16 @@ function createParts<
         p.props,
         `ui-sdk-${p.id("root")}`
       ) as unknown as PrimitiveInstance
+      // From `PartAttributesProvider` around the root, for each part it
+      // renders. A page that never loads one skips the lookups.
+      const around = givenAttrs
+        ? (p.reads.given as Given | undefined)?.get(primitive)
+        : undefined
+      if (around) {
+        givenTo.set(instance, around)
+      } else if (givenAttrs) {
+        givenTo.delete(instance)
+      }
       const unique = (slot: string, key: string | undefined) => p.id(slot, key)
       const partOf = (
         slot: string,
@@ -1936,13 +2172,24 @@ function createParts<
             const shown = {} as Shown
             return builder
               .forward((node) => {
-                const author = node.elementAttrs
+                const before = partWritten.get(node.elementAttrs)
+                const made = madeOf(before, options.overParts?.[slot])
+                // Before the part takes its id, which the function may give.
+                const author = withGiven(node.elementAttrs, around, slot)
                 takeOwnId(part, author.id)
-                const given =
+                const nativeGiven =
                   native && nativeAttrs(author, native(own, p.props, node.tag))
                 const attrs: Record<string, string | undefined> = {
-                  ...given,
-                  ...mergeAttrs(author, partAttrs(part, own), yielded),
+                  ...givenOnly(node.elementAttrs, author),
+                  ...nativeGiven,
+                  ...mergeAttrs(author, partAttrs(part, own), yielded, made),
+                }
+                // A button-like part's `type="button"` stays off an element
+                // that takes none, like a link, on the server too, which
+                // keeps the type its author gave it.
+                if (isButtonType(attrs.type) && !takesButtonType(node.tag)) {
+                  attrs.type =
+                    author.type == null ? undefined : String(author.type)
                 }
                 const value = text ? p.props.value : undefined
                 const start =
@@ -1955,24 +2202,45 @@ function createParts<
                 shown.author = author
                 // The value it starts from stays its default as its part changes.
                 shown.native =
-                  start === undefined ? given : { ...given, value: start }
+                  start === undefined
+                    ? nativeGiven
+                    : { ...nativeGiven, value: start }
                 shown.props = own
                 shown.yielded = yielded
+                shown.made = made
                 shown.attrs = { ...author, ...attrs }
+                const style = (shown.style = handStyle(
+                  part,
+                  renderedKey(slot, props),
+                  attrs
+                ))
                 if (!content) {
-                  const filled = withText(node, attrs)
-                  return value === undefined
-                    ? filled
-                    : filled.prop("value", value)
+                  const filled = withStyle(withText(node, attrs), style)
+                  return written(
+                    value === undefined ? filled : filled.prop("value", value),
+                    author,
+                    attrs,
+                    before
+                  )
                 }
                 if (typeof document === "undefined") {
                   const filled = node.attrs(attrs) as unknown as {
                     children: (content: View.Content<never>) => typeof node
                   }
-                  return filled.children(content(instance))
+                  return written(
+                    filled.children(content(instance)),
+                    author,
+                    attrs,
+                    before
+                  )
                 }
                 keepServed(attrs.id)
-                return node.attrs(attrs)
+                return written(
+                  withStyle(node.attrs(attrs), style),
+                  author,
+                  attrs,
+                  before
+                )
               })
               .forward((node) => (ownKey.has(slot) ? node.key(slot) : node))
               .onMount(BindPart({ part, shown }))
@@ -2079,8 +2347,36 @@ function createConnected<
   const Tags extends {
     [S in SlotName<P>]?: Readonly<Record<string, string>>
   },
->(primitive: P, tags: Tags) {
-  const schema = schemaOf(primitive)
+>(
+  primitive: P,
+  tags: Tags,
+  options: {
+    /** Features whose slots these parts render, used before each one renders. */
+    readonly features?: ReadonlyArray<Feature>
+  } = {}
+) {
+  const base = schemaOf(primitive)
+  const schema = {
+    slots: Object.assign(
+      {},
+      base.slots,
+      ...(options.features ?? []).map((feature) =>
+        Object.fromEntries(
+          Object.entries(feature.slots).map(([slot, definition]) => [
+            slot,
+            (definition as { props?: Record<string, PropSpec> }).props ?? {},
+          ])
+        )
+      )
+    ) as Record<string, Record<string, PropSpec>>,
+  }
+  // A part outside the component may be the first of its feature to render,
+  // like a tooltip's shortcut beside its trigger.
+  const featureOf = new Map<string, Feature>(
+    (options.features ?? []).flatMap((feature) =>
+      Object.keys(feature.slots).map((slot) => [slot, feature] as const)
+    )
+  )
   const ids = Object.fromEntries(
     Object.entries(schema.slots).map(([slot, props]) => [
       slot,
@@ -2156,12 +2452,18 @@ function createConnected<
           (connection.controller
             ? controlled.get(connection.controller)?.instance
             : undefined))
-      const partOf = (slot: string, given?: Record<string, unknown>) => {
-        const props: Record<string, unknown> = { ...given }
+      // The function around the root, once the root has rendered.
+      const around = givenAttrs && instance ? givenTo.get(instance) : undefined
+      const partOf = (slot: string, slotProps?: Record<string, unknown>) => {
+        const props: Record<string, unknown> = { ...slotProps }
         for (const prop of ids[slot] ?? []) {
           if (props[prop] === undefined) {
             props[prop] = p.id(slot)
           }
+        }
+        const feature = featureOf.get(slot)
+        if (feature) {
+          instance!.use(feature)
         }
         return instance!.part(slot, props as never)
       }
@@ -2200,14 +2502,24 @@ function createConnected<
             const shown = {} as Shown
             return builder
               .forward((node) => {
-                const author = node.elementAttrs
+                const before = partWritten.get(node.elementAttrs)
+                const author = withGiven(node.elementAttrs, around, slot)
                 takeOwnId(part, author.id)
-                const attrs = mergeAttrs(author, partAttrs(part, own))
+                const attrs = {
+                  ...givenOnly(node.elementAttrs, author),
+                  ...mergeAttrs(author, partAttrs(part, own)),
+                }
                 shown.author = author
                 shown.native = undefined
                 shown.props = own
                 shown.attrs = { ...author, ...attrs }
-                return node.attrs(attrs)
+                shown.style = handStyle(part, renderedKey(slot, props), attrs)
+                return written(
+                  withStyle(node.attrs(attrs), shown.style),
+                  author,
+                  attrs,
+                  before
+                )
               })
               .onMount(BindPart({ part, shown }))
           }
@@ -2238,19 +2550,30 @@ function createConnected<
  * @experimental
  */
 function contents<
-  Div extends { style(style: { readonly display: string }): Div },
+  Div extends {
+    style(style: { readonly display: string }): Div
+    prop(name: string, value: unknown): Div
+  },
 >(h: {
   readonly div: {
     attrs(attributes: Readonly<Record<string, string | undefined>>): Div
   }
 }) {
-  return h.div.attrs({ role: "none" }).style({ display: "contents" })
+  const div = h.div.attrs({ role: "none" })
+  // The property in the browser, as a part's style, which a policy without
+  // `style-src-attr` allows. The server can only write the attribute.
+  return typeof document === "undefined"
+    ? div.style({ display: "contents" })
+    : div.prop("style", "display:contents")
 }
 
 export {
   type ConnectedComponent,
   type ConnectedParts,
   contents,
+  type Given,
+  PartAttributesKey,
+  startGiving,
   controlAttrs,
   createConnected,
   createParts,

@@ -6,7 +6,7 @@ UI SDK for Effect UI. It connects the behaviors of [UI SDK](https://github.com/v
 npm install @gaganref/ui-sdk-effect @ui-sdk/core effect
 ```
 
-It needs `effect` 4.2.0 or later, which ships Effect UI as `effect/ui`, and `@ui-sdk/core` 0.1.0-beta.24.
+It needs `@ui-sdk/core` 0.1.0-beta.26 and `effect` 4.2.3 or a later 4.2 patch. Effect marks `effect/ui` experimental, so a new minor version waits for a release of this package.
 
 ## Usage
 
@@ -70,7 +70,7 @@ This is the Effect UI adapter written in a fork of UI SDK, taken as our own code
 - Commit: `f30939a15da4c8016f31934ad13fd47f48d64c31` (2 December 2026)
 - Folder: `packages/effect`
 
-The first commit in this repository is that folder, unedited. Later changes from the fork are ported by hand.
+The first commit in this repository is that folder, unedited. Later changes from the fork are ported by hand, last up to its commit `d8270b65`, which follows `@ui-sdk/core` 0.1.0-beta.26.
 
 Issues are off in this repository, and only collaborators can open pull requests.
 
@@ -84,10 +84,9 @@ The adapter was written in the Saissaken/ui fork. UI SDK is by Vercel Labs (verc
 - Dialog's `container` option is ignored.
 - A server-rendered Select or Combobox shows the raw value, not the item's label, until it mounts.
 - A server-rendered Toolbar puts the tab stop on the wrong item.
-- Cached pages need `h.keepAlive`, which `effect` 4.2.0 does not have.
+- Cached pages need `h.keepAlive`, which `effect` 4.2.3 does not have.
 - A Field label's `for` does not reach a Select's trigger written as `select.trigger(field.control(...))`. Write `field.control(select.trigger(...))` instead.
 - A range Slider in a Field is not named by the Field's label on the server.
-- TokenInput does not detach an author's mount that a render drops.
 - A Select takes a readonly array as `items`, and core hands the same array back through a part's state, like `select.stateOf("content").items`, typed as writable. Never write to it.
 - Combobox, Listbox, Autocomplete and Command still want a mutable array for `items`. So does a Select whose `multiple` is known only at run time.
 - A Select's `ValueChange` event has the type its `onValueChange` gets only when the call gives `items` in a form the typed call takes, such as written inline or as a readonly array. Otherwise the event's value is `any`.

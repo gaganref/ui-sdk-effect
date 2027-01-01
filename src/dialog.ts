@@ -4,6 +4,12 @@ import { createConnected, createParts } from "./create-parts"
 /**
  * A window over the page that asks for the user's attention.
  * Its `view` gets the parts: `trigger`, `backdrop`, `content`, `title`, `description`, `close`, `shortcut` and `viewport`.
+ * Render the content inside the `viewport` part while `present("viewport")`,
+ * when it shows as a sheet. Or place a viewport of your own around the
+ * content, given `{ placed: true }` in its props: a full-screen element that
+ * goes into the top layer in the content's stead, to scroll a dialog taller
+ * than the screen over the page. Render it while
+ * `present("viewport", { placed: true })`.
  * @experimental
  */
 const Dialog = /* @__PURE__ */ createParts(
@@ -72,6 +78,8 @@ export type {
   DialogShortcutState,
   DialogTriggerProps,
   DialogTriggerState,
+  DialogViewportProps,
+  DialogViewportState,
 } from "@ui-sdk/core/dialog"
 
 export { ConnectedDialog, Dialog }

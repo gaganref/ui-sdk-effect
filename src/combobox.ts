@@ -3,10 +3,18 @@ import { combobox } from "@ui-sdk/core/combobox"
 import { createParts } from "./create-parts"
 
 import {
+  comboboxArrow,
   comboboxChips as coreComboboxChips,
+  comboboxClear,
   comboboxCreate as coreComboboxCreate,
+  comboboxEmpty,
   comboboxItemIcons as coreComboboxItemIcons,
+  comboboxItemIndicator,
+  comboboxItemText,
   comboboxSelectAll as coreComboboxSelectAll,
+  comboboxStatus,
+  comboboxTrigger,
+  comboboxValue,
 } from "@ui-sdk/core/renderer"
 
 // A chip's key: its value's, since a value may be an object.
@@ -55,6 +63,17 @@ const Combobox = /* @__PURE__ */ createParts(
     // may be an object.
     keyBy: { chip: chipKey, "chip-remove": chipKey },
     ownKey: ["viewport"],
+    // These parts load the first time one renders.
+    features: [
+      comboboxArrow,
+      comboboxClear,
+      comboboxEmpty,
+      comboboxItemIndicator,
+      comboboxItemText,
+      comboboxStatus,
+      comboboxTrigger,
+      comboboxValue,
+    ],
     optional: {
       chips: "div",
       chip: "span",
@@ -120,6 +139,7 @@ export type {
   ComboboxOpenChangeReason,
   ComboboxOptions,
   ComboboxPrimitive,
+  ComboboxSharedOptions,
   ComboboxQueryChangeReason,
   ComboboxSelectAllState,
   ComboboxStatusState,
