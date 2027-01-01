@@ -25,8 +25,8 @@ The browser harness in e2e/ is copied from the same fork commit
   e2e/tests/<path>       from tests/<path>
   e2e/playground/<path>  from apps/playground/<path>
 
-Only what the dialog and shadow-guard specs load is kept. The
-shadow-guard spec and fixture were written in this repository.
+Only what the dialog, shadow-guard and token-input.ssr specs load is kept.
+The shadow-guard spec and fixture were written in this repository.
 
 Imports of @ui-sdk/effect became @gaganref/ui-sdk-effect, and imports of
 @effect/ui became effect/ui. playwright.config.ts keeps only the Effect
