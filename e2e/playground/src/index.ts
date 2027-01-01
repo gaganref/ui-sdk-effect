@@ -71,7 +71,7 @@ function renderIndex(root: HTMLElement, paths: string[]) {
   root.className = "index"
   root.innerHTML = `
     <h1>Playground</h1>
-    <p>${groups.length} fixtures. Add <code>?sr</code> for the virtual screen reader, <code>&amp;dir=rtl</code> for right-to-left, <code>&amp;animate</code> for motion.</p>
+    <p>${groups.length} fixtures. Add <code>?dir=rtl</code> for right-to-left, <code>&amp;animate</code> for motion.</p>
     <table>
       <thead><tr><th scope="col">Fixture</th>${frameworks.map((framework) => `<th scope="col">${framework}</th>`).join("")}</tr></thead>
       <tbody></tbody>

@@ -1,4 +1,4 @@
-import { applyFixtureOptions, loadScreenReader } from "tests/fixtures/page.ts"
+import { applyFixtureOptions } from "tests/fixtures/page.ts"
 import { renderIndex } from "./index"
 
 // /?fixture=menu&framework=react loads src/fixtures/menu/react.tsx.
@@ -58,5 +58,4 @@ if (!fixture) {
   await module.mount(document.getElementById("root")!)
   // Specs wait for this, since a mount can wait on a component it imports late.
   document.body.dataset.mounted = ""
-  await loadScreenReader()
 }

@@ -6,6 +6,10 @@ test.beforeEach(({ framework }) => {
   test.skip(!framework.endsWith("-ssr"), "Only for server-rendered fixtures.")
 })
 
+// Moves the caret to the end of the text. A Mac has no Control+End.
+const toEnd =
+  process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End"
+
 const hydrationErrors = (page: Page) =>
   page.evaluate(
     () =>
@@ -25,7 +29,7 @@ test("a value with tokens shows in the server markup and hydrates without mismat
     "a.ts ×",
   ])
   await editor.focus()
-  await page.keyboard.press("ControlOrMeta+End")
+  await page.keyboard.press(toEnd)
   await page.keyboard.type(" @b")
   await page.keyboard.press("Enter")
   await expect(page.locator("[data-slot='token-input-token']")).toHaveCount(2)
@@ -42,7 +46,7 @@ test("text typed before hydration stays, beside the tokens", async ({
   })
   const editor = page.getByRole("textbox", { name: "Prompt" })
   await editor.focus()
-  await page.keyboard.press("ControlOrMeta+End")
+  await page.keyboard.press(toEnd)
   await page.keyboard.type(" please")
   await page.evaluate(() =>
     (window as unknown as { hydrate: () => void }).hydrate()
